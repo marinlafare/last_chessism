@@ -1,4 +1,35 @@
-# Stage D progress — source restore running
+# Stage D progress — retained source revalidation running
+
+## Current handoff — 2026-11-20
+
+The original supervisor has exited. The retained source volume has the expected
+ownership marker and PostgreSQL 15 control data reports **shut down**, without a
+postmaster PID. Its last control update was 2026-11-19 18:50 CST. The temporary
+evidence directory from that run is no longer available; do not treat missing
+evidence as either a passed or failed restore.
+
+A separate bounded revalidation started at 2026-11-20 10:46 CST. It rechecks the
+archive checksum and all 197 exact table counts without reinitializing or
+restoring the source. It requires the existing restricted reader, checks its
+permissions, disables autovacuum and forces read-only transactions. Eleven
+supervisor safety tests pass; application A/B/C code remains unchanged.
+
+- Container: `chessism-stage-d-source-verify-20261120`, initial host PID `50956`.
+- Same source volume: `chessism_stage_d_source_20261119`.
+- Durable ignored workspace: `.local-migrations/stage-d-20261120/`.
+- Evidence: workspace `evidence/restore-status.json`, `restored-counts.json`,
+  `source-ready.json` on success, and `restore-error.txt` on failure.
+- Monitor: `python3 /home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120/monitor.py`.
+- Limits: 30 minutes, 4 CPUs, 8 GiB RAM, 150 GiB source size and 80 GiB free floor.
+- No network or published ports. Exact checkpoint is mounted read-only.
+
+After the user reports completion, inspect this **new** evidence and confirm clean
+shutdown. Then continue D1 mapping and representative import. No canonical target
+or importer exists yet. Do not repeat the historical restore. Local preparation
+commit `b42a3de` and its ancestors were pushed at the user's separate request;
+further work remains local unless newly authorized.
+
+## Previous handoff — retained for context
 
 Stage D is in progress; it is not complete or accepted. Starting point:
 `refactor/p1-analysis-failure-propagation`, accepted HEAD `5e12a21`.

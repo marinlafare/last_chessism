@@ -4,6 +4,7 @@ Mount the exact checkpoint read-only at /checkpoint, a new owned volume at
 /stage-data, and an evidence directory at /evidence. No application settings,
 DATABASE_URL, Docker socket, published port or existing data directory is used.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -52,6 +53,7 @@ class Restore:
         self.child = None
         self.owns_cluster = False
         self.database_bytes = 0
+        self.max_seconds = MAX_SECONDS
         self.status = {'run_id': RUN_ID, 'started_at': self.started,
                        'status': 'starting', 'stage': 'Checking isolated resource identity',
                        'estimate': None, 'supervisor_pid': os.getpid(),
@@ -67,8 +69,8 @@ class Restore:
     def check_budget(self):
         if self.cancelled or (EVIDENCE / 'STOP_RESTORE').exists():
             raise RuntimeError('Graceful stop requested; preserving the isolated source')
-        if time.monotonic() - self.clock > MAX_SECONDS:
-            raise RuntimeError('Two-hour source restore budget reached')
+        if time.monotonic() - self.clock > self.max_seconds:
+            raise RuntimeError(f'Source operation reached its {self.max_seconds}-second time budget')
         if shutil.disk_usage(DATA).free < MIN_FREE_BYTES:
             raise RuntimeError('Source filesystem reached the 80 GiB free-space floor')
         if self.database_bytes > MAX_DATABASE_BYTES:
@@ -190,6 +192,51 @@ class Restore:
                       str(CHECKPOINT / 'database.dump')], '3/4 — Restore historical source', restore_progress=True)
         self.inspect_progress()
         self.check_budget()
+        counts = self.verify_counts(manifest)
+        self.sql(f'CREATE ROLE {identifier(READER)} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION')
+        self.sql(f'GRANT CONNECT ON DATABASE {identifier(DATABASE)} TO {identifier(READER)}')
+        for schema in sorted({table['schema'] for table in manifest['tables']}):
+            self.sql(f'GRANT USAGE ON SCHEMA {identifier(schema)} TO {identifier(READER)}')
+            self.sql(f'GRANT SELECT ON ALL TABLES IN SCHEMA {identifier(schema)} TO {identifier(READER)}')
+        self.sql(f'ALTER ROLE {identifier(READER)} SET default_transaction_read_only = on')
+        self.sql(f'ALTER DATABASE {identifier(DATABASE)} SET default_transaction_read_only = on')
+        if self.sql('SHOW transaction_read_only', user=READER) != 'on':
+            raise ValueError('Historical source did not become read-only')
+        self.record_ready(counts)
+
+    def verify_existing(self):
+        """Rebuild lost verification evidence; never reinitialize or restore the retained source."""
+        if os.geteuid() == 0 or (DATA / '.stage-d-owner').read_text().strip() != RUN_ID:
+            raise ValueError('Disposable source ownership or execution user mismatch')
+        if not PGDATA.is_dir() or (PGDATA / 'PG_VERSION').read_text().strip() != '15':
+            raise ValueError('Expected retained PostgreSQL 15 source')
+        if (PGDATA / 'postmaster.pid').exists():
+            raise ValueError('Existing source is active; automatic takeover refused')
+        control = subprocess.check_output(['pg_controldata', str(PGDATA)], text=True,
+                                          env={**os.environ, 'LC_ALL': 'C'}, timeout=20)
+        if not re.search(r'^Database cluster state:\s+shut down\s*$', control, re.MULTILINE):
+            raise ValueError('Retained source requires clean shutdown; automatic recovery refused')
+        self.check_budget()
+        manifest = self.verify_checkpoint()
+        SOCKET.mkdir(mode=0o700)
+        self.owns_cluster = True
+        self.command(['pg_ctl', '-D', str(PGDATA), '-l', str(EVIDENCE / 'source-postgres.log'),
+                      '-o', '-c default_transaction_read_only=on -c autovacuum=off',
+                      '-w', '-t', '60', 'start'], 'Revalidate retained source using read-only connections')
+        if self.sql('SHOW transaction_read_only', user=READER) != 'on':
+            raise ValueError('Historical reader must be read-only')
+        if self.sql('''SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls
+                       FROM pg_roles WHERE rolname=current_user''', user=READER) != 'f':
+            raise ValueError('Historical reader has administrative privileges')
+        if self.sql('''SELECT EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                       WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND c.relkind='r'
+                       AND has_table_privilege(current_user,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER'))''',
+                    user=READER) != 'f':
+            raise ValueError('Historical reader has write privileges')
+        counts = self.verify_counts(manifest, user=READER)
+        self.record_ready(counts)
+
+    def verify_counts(self, manifest, *, user=ADMIN):
         self.update(stage='4/4 — Verify exact table counts', progress=None)
         counts = []
         for number, table in enumerate(manifest['tables'], 1):
@@ -199,7 +246,7 @@ class Restore:
                                   'current_table': relation})
             # Large exact counts need time, but share the same overall guarded supervisor budget.
             query = ['psql', '-X', '--no-password', '-v', 'ON_ERROR_STOP=1', '-h', str(SOCKET),
-                     '-p', '55432', '-U', ADMIN, '-d', DATABASE, '-At', '-c', f'SELECT count(*) FROM {relation}']
+                     '-p', '55432', '-U', user, '-d', DATABASE, '-At', '-c', f'SELECT count(*) FROM {relation}']
             with (EVIDENCE / 'current-count.txt').open('w') as output, (EVIDENCE / 'restore-commands.log').open('a') as log:
                 self.child = subprocess.Popen(query, stdout=output, stderr=log, start_new_session=True)
                 while self.child.poll() is None:
@@ -216,15 +263,9 @@ class Restore:
             atomic_json(EVIDENCE / 'restored-counts.json', counts)
             if actual != table['rows']:
                 raise ValueError(f'Count mismatch for {relation}: expected {table["rows"]}, found {actual}')
-        self.sql(f'CREATE ROLE {identifier(READER)} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION')
-        self.sql(f'GRANT CONNECT ON DATABASE {identifier(DATABASE)} TO {identifier(READER)}')
-        for schema in sorted({table['schema'] for table in manifest['tables']}):
-            self.sql(f'GRANT USAGE ON SCHEMA {identifier(schema)} TO {identifier(READER)}')
-            self.sql(f'GRANT SELECT ON ALL TABLES IN SCHEMA {identifier(schema)} TO {identifier(READER)}')
-        self.sql(f'ALTER ROLE {identifier(READER)} SET default_transaction_read_only = on')
-        self.sql(f'ALTER DATABASE {identifier(DATABASE)} SET default_transaction_read_only = on')
-        if self.sql('SHOW transaction_read_only', user=READER) != 'on':
-            raise ValueError('Historical source did not become read-only')
+        return counts
+
+    def record_ready(self, counts):
         self.database_bytes = int(self.sql('SELECT pg_database_size(current_database())'))
         self.check_budget()
         atomic_json(EVIDENCE / 'source-ready.json', {
@@ -235,7 +276,15 @@ class Restore:
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify-existing', action='store_true',
+                        help='Revalidate the stopped owned source without restoring it again')
+    args = parser.parse_args()
     restore = Restore()
+    if args.verify_existing:
+        restore.max_seconds = 1800
+        restore.status['budget']['seconds'] = restore.max_seconds
+        restore.status['operation'] = 'revalidate_existing_source'
     def stop(signum, frame):
         restore.cancelled = True
     signal.signal(signal.SIGTERM, stop)
@@ -243,7 +292,10 @@ def main():
     failure = None
     try:
         restore.update()
-        restore.execute()
+        if args.verify_existing:
+            restore.verify_existing()
+        else:
+            restore.execute()
     except Exception as error:
         failure = f'{type(error).__name__}: {error}'
         (EVIDENCE / 'restore-error.txt').write_text(failure + '\n')

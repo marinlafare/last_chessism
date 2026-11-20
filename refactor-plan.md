@@ -1539,3 +1539,12 @@ a separate budget before launch (provisional target ceiling 140 GiB). Stop clean
 on budget exhaustion; preserve partial disposable data and evidence, never weaken
 integrity. Long operations use a detached supervisor and a 120-second single-screen
 monitor; return control after confirmed startup. No existing service is modified.
+
+2026-11-20 evidence recovery: the original /tmp record is unavailable, but the
+identified restored source shut down cleanly and remains intact. Revalidate its
+checksum and all 197 counts using the existing restricted reader, without another
+restore or changing application data. Use the same supervisor with verify-existing
+mode, a 30-minute budget and durable evidence under .local-migrations/stage-d-20261120.
+Gate: original seven safety checks plus four revalidation checks, then actual
+source counts/read-only permissions and clean shutdown. Continue original D1
+mapping/import plan only after this evidence is verified.

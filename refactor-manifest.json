@@ -8681,8 +8681,8 @@
     "status": "in_progress",
     "baseline": "5e12a21938812bbaf33d9c18326117471fa84770",
     "authorization": "f55539a2-1d81-4080-8b19-f69c24a7e2f2/Pasted text.txt",
-    "workspace": "/tmp/chessism-canonical-stage-d-20261119",
-    "current_activity": "D1 isolated historical source restore running",
+    "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120",
+    "current_activity": "D1 retained source revalidation after temporary evidence loss",
     "activities": {
       "D1": "in_progress",
       "D2": "pending",
@@ -8700,21 +8700,27 @@
     },
     "baseline_evidence": "Accepted Stage C archive; all 713 frontend and 3 backend hashes match; accepted A/B ancestry present.",
     "restore_safety_tests": {
-      "tests": 7,
+      "tests": 11,
       "failures": 0,
       "errors": 0,
       "skips": 0
     },
     "pending_process": {
-      "container": "chessism-stage-d-source-restore-20261119",
+      "container": "chessism-stage-d-source-verify-20261120",
       "volume": "chessism_stage_d_source_20261119",
-      "initial_host_pid": 996540,
-      "monitor": "/tmp/chessism-canonical-stage-d-20261119/monitor.py",
-      "status_file": "/tmp/chessism-canonical-stage-d-20261119/evidence/restore-status.json",
-      "checkpoint_checksum_verified": true,
-      "completion_verified": false
+      "initial_host_pid": 50956,
+      "monitor": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120/monitor.py",
+      "status_file": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120/evidence/restore-status.json",
+      "completion_verified": false,
+      "seconds_budget": 1800
     },
     "handoff": "docs/architecture/stage-d-progress.md",
-    "next_action": "After the user reports completion, review terminal status, all 197 exact counts and clean shutdown before source mapping or canonical import."
+    "next_action": "Read durable revalidation evidence and all 197 exact counts, confirm clean shutdown, then implement representative historical mappings.",
+    "original_restore_evidence": {
+      "temporary_directory_unavailable": true,
+      "volume_identity_verified": true,
+      "postgres_clean_shutdown_verified": true,
+      "table_counts_revalidation_pending": true
+    }
   }
 }

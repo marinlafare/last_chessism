@@ -47,6 +47,70 @@ class SourceRestoreSafetyTests(unittest.TestCase):
                 self.job.execute()
             command.assert_not_called()
 
+    def existing_source(self):
+        (restore.DATA / '.stage-d-owner').write_text(restore.RUN_ID)
+        restore.PGDATA.mkdir()
+        (restore.PGDATA / 'PG_VERSION').write_text('15\n')
+
+    def test_revalidation_rejects_foreign_or_active_source_before_start(self):
+        self.existing_source()
+        for problem in ['foreign', 'active']:
+            with self.subTest(problem=problem), patch.object(self.job, 'command') as command:
+                (restore.DATA / '.stage-d-owner').write_text('foreign' if problem == 'foreign' else restore.RUN_ID)
+                if problem == 'active':
+                    (restore.PGDATA / 'postmaster.pid').write_text('123')
+                with self.assertRaises(ValueError):
+                    self.job.verify_existing()
+                self.job.stop_children()
+                command.assert_not_called()
+                self.assertFalse(self.job.owns_cluster)
+
+    def test_revalidation_does_not_initialize_restore_or_write_sql(self):
+        self.existing_source()
+        with patch.object(restore, 'SOCKET', self.root / 'socket'), \
+                patch.object(self.job, 'verify_checkpoint', return_value={'tables': []}), \
+                patch.object(restore.subprocess, 'check_output', return_value='Database cluster state: shut down\n'), \
+                patch.object(self.job, 'command') as command, \
+                patch.object(self.job, 'sql', side_effect=['on', 'f', 'f']) as sql, \
+                patch.object(self.job, 'verify_counts', return_value=[]) as counts, \
+                patch.object(self.job, 'record_ready'):
+            self.job.verify_existing()
+        self.assertEqual(command.call_count, 1)
+        arguments = command.call_args.args[0]
+        self.assertEqual(arguments[0], 'pg_ctl')
+        self.assertIn('default_transaction_read_only=on', ' '.join(arguments))
+        self.assertIn('autovacuum=off', ' '.join(arguments))
+        counts.assert_called_once_with({'tables': []}, user=restore.READER)
+        for call in sql.call_args_list:
+            self.assertTrue(call.args[0].startswith(('SELECT ', 'SHOW ')))
+            self.assertEqual(call.kwargs['user'], restore.READER)
+
+    def test_revalidation_rejects_reader_write_and_admin_privileges(self):
+        self.existing_source()
+        for responses in [['on', 't'], ['on', 'f', 't']]:
+            with self.subTest(responses=responses), \
+                    patch.object(restore, 'SOCKET', self.root / str(len(responses))), \
+                    patch.object(self.job, 'verify_checkpoint', return_value={'tables': []}), \
+                    patch.object(restore.subprocess, 'check_output', return_value='Database cluster state: shut down\n'), \
+                    patch.object(self.job, 'command'), \
+                    patch.object(self.job, 'sql', side_effect=responses), \
+                    patch.object(self.job, 'verify_counts') as counts:
+                with self.assertRaisesRegex(ValueError, 'privileges'):
+                    self.job.verify_existing()
+                counts.assert_not_called()
+
+    def test_revalidation_refuses_non_read_only_reader_before_counting(self):
+        self.existing_source()
+        with patch.object(restore, 'SOCKET', self.root / 'socket'), \
+                patch.object(self.job, 'verify_checkpoint', return_value={'tables': []}), \
+                patch.object(restore.subprocess, 'check_output', return_value='Database cluster state: shut down\n'), \
+                patch.object(self.job, 'command'), \
+                patch.object(self.job, 'sql', return_value='off'), \
+                patch.object(self.job, 'verify_counts') as counts:
+            with self.assertRaisesRegex(ValueError, 'read-only'):
+                self.job.verify_existing()
+            counts.assert_not_called()
+
     def test_free_space_floor_is_enforced_before_work(self):
         with patch.object(restore.shutil, 'disk_usage', return_value=SimpleNamespace(free=79 * restore.GIB)):
             with self.assertRaisesRegex(RuntimeError, 'free-space floor'):
@@ -54,7 +118,7 @@ class SourceRestoreSafetyTests(unittest.TestCase):
 
     def test_time_and_database_size_limits_are_enforced(self):
         self.job.clock -= restore.MAX_SECONDS + 1
-        with self.assertRaisesRegex(RuntimeError, 'Two-hour'):
+        with self.assertRaisesRegex(RuntimeError, 'time budget'):
             self.job.check_budget()
         self.job.clock += restore.MAX_SECONDS + 1
         self.job.database_bytes = restore.MAX_DATABASE_BYTES + 1

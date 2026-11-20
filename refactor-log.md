@@ -2759,3 +2759,22 @@ Fresh streamed archive checksum matches. Seven supervisor safety checks pass.
 Confirmed active table loading, isolated network and read-only checkpoint mount.
 Return control for the requested 120-second live monitor; final counts and restore
 success remain unverified. Resume instructions: docs/architecture/stage-d-progress.md.
+
+### 2026-11-20 — Recover source verification evidence
+User reports completion. After Docker access was restored, confirmed the exact
+source volume labels, ownership marker, PostgreSQL 15 clean shutdown and absence
+of postmaster.pid. The former /tmp evidence directory is gone. The source volume
+and authorized checkpoint remain intact; no original database was accessed.
+
+Added an explicit verify-existing mode to the one-time source supervisor. It
+refuses foreign, active or unclean clusters, requires the existing restricted
+reader, uses read-only queries and repeats checksum/count validation without
+initdb, pg_restore or SQL mutations. Shared the existing exact-count routine.
+Eleven safety tests pass; syntax/whitespace pass. No broad suites or A/B/C changes.
+
+Revalidation launched at 10:46 CST in chessism-stage-d-source-verify-20261120,
+initial host PID 50956, with a 30-minute budget. Durable ignored workspace:
+.local-migrations/stage-d-20261120. Its monitor replaces the display every 120s.
+Confirmed supervisor running and checksum progressing; final result is pending.
+Return control to user. Next: inspect all 197 counts and clean shutdown, then
+representative historical mappings. Do not repeat the restore or claim D1 done.
