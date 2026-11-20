@@ -1,4 +1,32 @@
-# Stage D progress — retained source revalidation running
+# Stage D progress — canonical population running
+
+## Latest status — representative importer verified
+
+Source revalidation passed: 197/197 matching counts, archive checksum matches,
+read-only role confirmed and PostgreSQL cleanly stopped. The importer and bounded
+population supervisor are implemented. Real PostgreSQL: 27/27 focused checks;
+safety guards: 17/17. See `stage-d-import.md` for mappings, historical exceptions,
+the exact resource budget and remaining integration work.
+
+The full selected-data population is running in a new canonical target.
+The source-revalidation monitor below is historical; the population monitor is
+`.local-migrations/stage-d-population-20261120/monitor.py`. Full population and
+D2/D3 verification remain pending; no existing service is being switched.
+
+Population started successfully on 2026-11-20 at 11:15 CST. Container
+`chessism-stage-d-populate-20261120`, initial host PID `146387`; new target volume
+`chessism_stage_d_target_20261120`. Confirmed canonical initialization, completed
+historical audit and committed player/mode datasets; standard games are loading.
+
+```sh
+python3 /home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120/monitor.py
+```
+
+After the user reports completion, read `evidence/population-status.json`,
+`population-ready.json` and `import/import-result.json` under that workspace.
+Verify per-dataset counts, exception records, raw-evaluation/reference checks and
+both clean shutdowns before continuing D2. A successful population still requires
+derived refresh, application integration and D3 backup/restore verification.
 
 ## Current handoff — 2026-11-20
 

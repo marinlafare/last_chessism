@@ -8682,7 +8682,7 @@
     "baseline": "5e12a21938812bbaf33d9c18326117471fa84770",
     "authorization": "f55539a2-1d81-4080-8b19-f69c24a7e2f2/Pasted text.txt",
     "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120",
-    "current_activity": "D1 retained source revalidation after temporary evidence loss",
+    "current_activity": "D1 full canonical population running",
     "activities": {
       "D1": "in_progress",
       "D2": "pending",
@@ -8706,21 +8706,55 @@
       "skips": 0
     },
     "pending_process": {
-      "container": "chessism-stage-d-source-verify-20261120",
-      "volume": "chessism_stage_d_source_20261119",
-      "initial_host_pid": 50956,
-      "monitor": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120/monitor.py",
-      "status_file": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120/evidence/restore-status.json",
-      "completion_verified": false,
-      "seconds_budget": 1800
+      "container": "chessism-stage-d-populate-20261120",
+      "initial_host_pid": 146387,
+      "source_volume": "chessism_stage_d_source_20261119",
+      "target_volume": "chessism_stage_d_target_20261120",
+      "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120",
+      "monitor": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120/monitor.py",
+      "status_file": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120/evidence/population-status.json",
+      "completion_verified": false
     },
     "handoff": "docs/architecture/stage-d-progress.md",
-    "next_action": "Read durable revalidation evidence and all 197 exact counts, confirm clean shutdown, then implement representative historical mappings.",
+    "next_action": "After user reports completion, inspect population status, per-dataset counts, exception records, evaluation integrity, and clean shutdown; then begin D2 derived refresh and isolated integration.",
     "original_restore_evidence": {
       "temporary_directory_unavailable": true,
       "volume_identity_verified": true,
       "postgres_clean_shutdown_verified": true,
-      "table_counts_revalidation_pending": true
+      "table_counts_revalidation_pending": false
+    },
+    "source_verification": {
+      "elapsed_seconds": 82.022856,
+      "tables": 197,
+      "count_mismatches": 0,
+      "archive_sha256": "d4a050c44cb0bae20a5906c4b776fd706878cc57614bf60f752d657e6b18420b",
+      "database_bytes": 79950650727,
+      "read_only": true,
+      "clean_shutdown": true,
+      "evidence": ".local-migrations/stage-d-20261120/evidence"
+    },
+    "implementation": {
+      "importer": "scripts/stage_d_import.py",
+      "supervisor": "scripts/stage_d_populate.py",
+      "documentation": "docs/architecture/stage-d-import.md",
+      "postgres_checks": 27,
+      "new_import_checks": 11,
+      "postgres_failures": 0,
+      "postgres_errors": 0,
+      "postgres_skips": 0,
+      "safety_checks": 17,
+      "full_population_verified": false,
+      "evidence": "docs/architecture/evidence/stage-d-representative-2026-11-20.tar.gz",
+      "evidence_sha256": "be465fabaa5f5e9d44bc1671ee2a2826f7ef939fc4b354f8cd463faa92b715c8"
+    },
+    "population_budget": {
+      "cpus": 4,
+      "memory_gib": 8,
+      "seconds": 7200,
+      "target_gib": 140,
+      "minimum_free_gib": 80,
+      "admission_free_gib": 230,
+      "batch_rows": 20000
     }
   }
 }

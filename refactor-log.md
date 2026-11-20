@@ -2778,3 +2778,37 @@ initial host PID 50956, with a 30-minute budget. Durable ignored workspace:
 Confirmed supervisor running and checksum progressing; final result is pending.
 Return control to user. Next: inspect all 197 counts and clean shutdown, then
 representative historical mappings. Do not repeat the restore or claim D1 done.
+
+### 2026-11-20 — Source verified; representative historical importer passes
+Revalidation finished in 82.02s: all 197 counts and checkpoint checksum match;
+restricted source role verified and both status/control data confirm clean shutdown.
+Read-only inventories identified 152 negative-duration games, 63 incomplete archived
+move sequences (possibly overlapping), 1,605 zero-move ledger-only records and
+474,609 assumed-source scores. Explicit exception preservation and unattributed
+score policy are documented in docs/architecture/stage-d-import.md.
+
+Implemented fixed one-time mappings and a bounded two-cluster supervisor. No
+runtime schema/adapter or A/B/C implementation changes. Canonical constraints stay
+enabled, accounts are disabled, source credentials/sessions are not copied, and
+raw scores remain untouched. Failed target batches roll back; earlier batches and
+exception evidence remain. Partial targets cannot be resumed or silently reused.
+
+27 real PostgreSQL checks pass (11 new + 16 accepted ingestion checks), 12.534s,
+zero failures/errors/skips. Seventeen safety checks pass. The initial rollback
+fixture assumed physical row order; it now places all FEN rows in one batch while
+retaining the original zero-row assertion. No implementation change was needed.
+The first log was overwritten after a permission-denied rename; its exact failure
+and correction are separately recorded from captured tool output. Later logs remain.
+
+Next: launch full selected-data population with a durable monitor and explicit
+two-hour/140 GiB/80 GiB-free budget. Return control after confirming startup.
+Full import and D2/D3 are not yet verified. No cutover/push/merge/deployment.
+
+Population launched at 11:15 CST: chessism-stage-d-populate-20261120, host PID
+146387, new target volume chessism_stage_d_target_20261120. Confirmed canonical
+initialization and initial committed datasets; standard games are loading. Original
+source is read-only, both databases have private sockets, and no existing service
+was switched. Representative evidence archived with SHA256
+be465fabaa5f5e9d44bc1671ee2a2826f7ef939fc4b354f8cd463faa92b715c8.
+Return control with the durable population monitor; inspect final results when
+the user reports completion. D1 population success is still pending.

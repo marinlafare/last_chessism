@@ -1548,3 +1548,12 @@ mode, a 30-minute budget and durable evidence under .local-migrations/stage-d-20
 Gate: original seven safety checks plus four revalidation checks, then actual
 source counts/read-only permissions and clean shutdown. Continue original D1
 mapping/import plan only after this evidence is verified.
+
+D1 mapping checkpoint: source verification now passes. Implement the importer and
+population supervisor in scripts/stage_d_import.py and stage_d_populate.py, with
+explicit metadata/score mappings, disabled historical credentials, exception JSONL,
+bounded COPY transactions and preserved canonical constraints. Admission rejects
+foreign/active resources and nonempty targets. Gates: 27 focused real PostgreSQL
+checks plus 17 safety checks passed. Full population uses a new labeled target,
+140 GiB ceiling, 80 GiB free floor and two-hour budget. Derived refresh is D2;
+population success alone is not application acceptance. See stage-d-import.md.
