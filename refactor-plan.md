@@ -1557,3 +1557,11 @@ foreign/active resources and nonempty targets. Gates: 27 focused real PostgreSQL
 checks plus 17 safety checks passed. Full population uses a new labeled target,
 140 GiB ceiling, 80 GiB free floor and two-hour budget. Derived refresh is D2;
 population success alone is not application acceptance. See stage-d-import.md.
+
+User amendment after the first population hit its time budget: remove the overall
+elapsed-time cutoff. Preserve that incomplete target; use a fresh isolated retry
+target, leaving source/checkpoint and existing databases unchanged. Retain CPU/RAM,
+140 GiB target and 80 GiB free-floor guards. Increase target WAL allowance to 16 GiB
+and checkpoint timeout to 15 minutes in response to frequent-checkpoint warnings;
+require 260 GiB free before startup. Reuse unchanged mapping verification and run
+the updated supervisor tests. No general resume framework or relaxed constraints.

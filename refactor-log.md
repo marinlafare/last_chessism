@@ -2812,3 +2812,24 @@ was switched. Representative evidence archived with SHA256
 be465fabaa5f5e9d44bc1671ee2a2826f7ef939fc4b354f8cd463faa92b715c8.
 Return control with the durable population monitor; inspect final results when
 the user reports completion. D1 population success is still pending.
+
+### Population time budget and explicit unlimited-time authorization
+First population stopped after 7,222.45 seconds including cleanup, at the configured
+two-hour limit. No SQL/integrity failure was reported. Copied 1,224,601 selected games,
+48,531,088 moves, openings/month ledgers and 72,060,000 of 77,981,967 FENs. Target size
+was about 41.97 GB with ample disk free. Continuations and game/FEN associations were
+not yet loaded. Both volume identities and clean PostgreSQL shutdown were verified;
+no population containers remained. The partial target and original evidence survive.
+
+User then instructed: "put no limit to the process i will wait for it". Removed only
+the population elapsed-time cutoff; retained RAM/disk/ownership/cancellation guards.
+Target logs reported checkpoints roughly 29 seconds apart. Increased only the
+isolated target's WAL allowance to 16 GiB and checkpoint timeout to 15 minutes.
+No duration estimate is claimed. Import data mappings and constraints are unchanged.
+
+Eighteen safety checks pass, including no elapsed-time expiry. No redundant mapping
+suite rerun; the unchanged importer retains its 27 passing PostgreSQL checks.
+Fresh replacement started in chessism-stage-d-populate-20261120-retry, host PID
+574582, new volume chessism_stage_d_target_20261120_retry. The earlier partial target
+remains preserved. Monitor/evidence: .local-migrations/stage-d-population-20261120-retry.
+Return control after startup confirmation; full population and D2/D3 remain pending.

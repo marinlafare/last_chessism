@@ -8682,7 +8682,7 @@
     "baseline": "5e12a21938812bbaf33d9c18326117471fa84770",
     "authorization": "f55539a2-1d81-4080-8b19-f69c24a7e2f2/Pasted text.txt",
     "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120",
-    "current_activity": "D1 full canonical population running",
+    "current_activity": "D1 replacement population running without elapsed-time limit",
     "activities": {
       "D1": "in_progress",
       "D2": "pending",
@@ -8706,17 +8706,18 @@
       "skips": 0
     },
     "pending_process": {
-      "container": "chessism-stage-d-populate-20261120",
-      "initial_host_pid": 146387,
+      "container": "chessism-stage-d-populate-20261120-retry",
+      "initial_host_pid": 574582,
       "source_volume": "chessism_stage_d_source_20261119",
-      "target_volume": "chessism_stage_d_target_20261120",
-      "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120",
-      "monitor": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120/monitor.py",
-      "status_file": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120/evidence/population-status.json",
-      "completion_verified": false
+      "target_volume": "chessism_stage_d_target_20261120_retry",
+      "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120-retry",
+      "monitor": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120-retry/monitor.py",
+      "status_file": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120-retry/evidence/population-status.json",
+      "completion_verified": false,
+      "time_limit_seconds": null
     },
     "handoff": "docs/architecture/stage-d-progress.md",
-    "next_action": "After user reports completion, inspect population status, per-dataset counts, exception records, evaluation integrity, and clean shutdown; then begin D2 derived refresh and isolated integration.",
+    "next_action": "After user reports completion, review retry population evidence and clean shutdown before D2; preserve the first partial target.",
     "original_restore_evidence": {
       "temporary_directory_unavailable": true,
       "volume_identity_verified": true,
@@ -8742,7 +8743,7 @@
       "postgres_failures": 0,
       "postgres_errors": 0,
       "postgres_skips": 0,
-      "safety_checks": 17,
+      "safety_checks": 18,
       "full_population_verified": false,
       "evidence": "docs/architecture/evidence/stage-d-representative-2026-11-20.tar.gz",
       "evidence_sha256": "be465fabaa5f5e9d44bc1671ee2a2826f7ef939fc4b354f8cd463faa92b715c8"
@@ -8750,11 +8751,87 @@
     "population_budget": {
       "cpus": 4,
       "memory_gib": 8,
-      "seconds": 7200,
+      "seconds": null,
       "target_gib": 140,
       "minimum_free_gib": 80,
-      "admission_free_gib": 230,
-      "batch_rows": 20000
-    }
+      "admission_free_gib": 260,
+      "batch_rows": 20000,
+      "max_wal_gib": 16,
+      "checkpoint_timeout_minutes": 15,
+      "time_limit_removed_by_user": true
+    },
+    "population_attempts": [
+      {
+        "container": "chessism-stage-d-populate-20261120",
+        "initial_host_pid": 146387,
+        "source_volume": "chessism_stage_d_source_20261119",
+        "target_volume": "chessism_stage_d_target_20261120",
+        "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120",
+        "monitor": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120/monitor.py",
+        "status_file": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120/evidence/population-status.json",
+        "completion_verified": false,
+        "status": "failed",
+        "reason": "two-hour budget",
+        "clean_shutdown_verified": true,
+        "partial_target_preserved": true,
+        "datasets": {
+          "player": {
+            "table": "player",
+            "expected": 277777,
+            "copied": 277777
+          },
+          "player_stats": {
+            "table": "player_stats",
+            "expected": 28,
+            "copied": 28
+          },
+          "game_mode": {
+            "table": "game_mode",
+            "expected": 5,
+            "copied": 5
+          },
+          "standard_games": {
+            "table": "game",
+            "expected": 1211014,
+            "copied": 1211014
+          },
+          "archived_games": {
+            "table": "game",
+            "expected": 13587,
+            "copied": 13587
+          },
+          "standard_moves": {
+            "table": "moves",
+            "expected": 48056276,
+            "copied": 48056276
+          },
+          "archived_moves": {
+            "table": "moves",
+            "expected": 474812,
+            "copied": 474812
+          },
+          "opening_sequence": {
+            "table": "opening_sequence",
+            "expected": 5740213,
+            "copied": 5740213
+          },
+          "game_opening": {
+            "table": "game_opening",
+            "expected": 9596000,
+            "copied": 9596000
+          },
+          "months": {
+            "table": "months",
+            "expected": 4987,
+            "copied": 4987
+          },
+          "fen": {
+            "table": "fen",
+            "expected": 77981967,
+            "copied": 72060000
+          }
+        }
+      }
+    ]
   }
 }

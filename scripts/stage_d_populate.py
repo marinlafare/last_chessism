@@ -26,11 +26,10 @@ SOURCE_SOCKET = Path('/tmp/chessism-canonical-stage-d-source')
 TARGET_SOCKET = Path('/tmp/chessism-canonical-stage-d-target')
 EVIDENCE = Path('/evidence')
 VERIFICATION = Path('/verification')
-DATABASE = 'chessism_canonical_stage_d_20261120'
+DATABASE = 'chessism_canonical_stage_d_20261120_retry'
 SOURCE_ID = '7710043640362340367'
-TARGET_OWNER = 'chessism-stage-d-target-20261120'
+TARGET_OWNER = 'chessism-stage-d-target-20261120-retry'
 GIB = 1024**3
-MAX_SECONDS = 7200
 MAX_TARGET_BYTES = 140*GIB
 MIN_FREE_BYTES = 80*GIB
 
@@ -68,7 +67,7 @@ class Population:
         self.owned=[]
         self.target_bytes=0
         self.status={'status':'starting','stage':'Validate isolated source and fresh target',
-            'started_at':self.started,'budget':{'seconds':MAX_SECONDS,'cpus':4,'memory_gib':8,
+            'started_at':self.started,'budget':{'seconds':None,'cpus':4,'memory_gib':8,
                                              'target_gib':140,'minimum_free_gib':80}}
 
     def update(self,**values):
@@ -79,8 +78,6 @@ class Population:
     def check_budget(self):
         if self.cancelled or (EVIDENCE/'STOP_POPULATION').exists():
             raise RuntimeError('Population stop requested; retaining partial target and evidence')
-        if time.monotonic()-self.clock>MAX_SECONDS:
-            raise RuntimeError('Population reached the two-hour budget')
         if shutil.disk_usage(TARGET.parent).free<MIN_FREE_BYTES:
             raise RuntimeError('Population reached the 80 GiB free-space floor')
         if self.target_bytes>MAX_TARGET_BYTES:
@@ -99,7 +96,8 @@ class Population:
         with (TARGET/'postgresql.conf').open('a') as output:
             output.write(f"\nlisten_addresses=''\nport=55432\nunix_socket_directories='{TARGET_SOCKET}'\n"
                 "shared_buffers='1GB'\nwork_mem='64MB'\nmaintenance_work_mem='512MB'\n"
-                "max_connections=20\nmax_wal_size='2GB'\ntemp_file_limit='8GB'\narchive_mode=off\n")
+                "max_connections=20\nmax_wal_size='16GB'\ncheckpoint_timeout='15min'\n"
+                "temp_file_limit='8GB'\narchive_mode=off\n")
         for data,name,options in [(SOURCE,'source','-c default_transaction_read_only=on -c autovacuum=off -c temp_file_limit=8GB'),
                                   (TARGET,'target','')]:
             self.owned.append(data)

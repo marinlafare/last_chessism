@@ -3,6 +3,17 @@
 Stage D remains in progress. This document describes the verified mappings and
 the bounded population operation; it does not constitute application acceptance.
 
+**Current run:** the first two-hour operation stopped at its time budget with
+72.06 million FENs committed. Both databases shut down cleanly and the partial
+target is retained. The user explicitly authorized removing the elapsed-time limit.
+The replacement uses database `chessism_canonical_stage_d_20261120_retry`, volume
+`chessism_stage_d_target_20261120_retry` and workspace
+`.local-migrations/stage-d-population-20261120-retry`. It has no overall time cutoff.
+CPU/RAM, 140 GiB target and 80 GiB free-space limits remain. Target WAL is 16 GiB,
+checkpoint timeout 15 minutes, and admission requires 260 GiB free. This supersedes
+the original two-hour budget below. Eighteen safety tests now pass; import logic and
+the prior 27 PostgreSQL checks remain unchanged. No incomplete-target resume was added.
+
 ## Verified source
 
 The isolated historical source matches all 197 checkpoint table counts and SHA256

@@ -1,5 +1,30 @@
 # Stage D progress — canonical population running
 
+## Current operation — user-authorized run without a time cutoff
+
+The first population reached its two-hour limit and shut down both databases
+cleanly. Its partial target `chessism_stage_d_target_20261120` remains preserved.
+It recorded 72,060,000 of 77,981,967 FENs after completing games, moves and openings;
+continuations and game/FEN references had not started. It is not an accepted target.
+
+The user explicitly removed the process time limit. A fresh replacement is running
+in `chessism-stage-d-populate-20261120-retry`, initial host PID `574582`, with target
+volume `chessism_stage_d_target_20261120_retry`. There is **no overall elapsed-time
+cutoff**. RAM/CPU, target-size and free-space protections remain. Bulk target WAL
+allowance is 16 GiB and checkpoint timeout 15 minutes; the first run reported WAL
+checkpoints about 29 seconds apart. Import mappings/constraints are unchanged.
+Eighteen safety checks pass, including explicit verification that elapsed time
+does not stop this population. The 27 passing mapping/ingestion checks are reused.
+
+```sh
+python3 /home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120-retry/monitor.py
+```
+
+The viewer uses one alternate terminal screen and refreshes every 120 seconds.
+Inspect evidence under this **retry** workspace after completion, then confirm
+both databases stopped cleanly. Do not use the earlier failed target for D2.
+No push, merge, deployment or existing-service switch is authorized.
+
 ## Latest status — representative importer verified
 
 Source revalidation passed: 197/197 matching counts, archive checksum matches,

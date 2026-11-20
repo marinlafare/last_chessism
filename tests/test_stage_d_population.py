@@ -65,9 +65,6 @@ class PopulationSafetyTests(unittest.TestCase):
     def test_budget_and_stop_sentinel_fail_before_further_writes(self):
         job=population.Population()
         with patch.object(population.shutil,'disk_usage',return_value=SimpleNamespace(free=300*population.GIB)):
-            job.clock-=population.MAX_SECONDS+1
-            with self.assertRaisesRegex(RuntimeError,'two-hour'):job.check_budget()
-            job.clock+=population.MAX_SECONDS+1
             job.target_bytes=population.MAX_TARGET_BYTES+1
             with self.assertRaisesRegex(RuntimeError,'size budget'):job.check_budget()
             job.target_bytes=0
@@ -76,3 +73,10 @@ class PopulationSafetyTests(unittest.TestCase):
         (population.EVIDENCE/'STOP_POPULATION').unlink()
         with patch.object(population.shutil,'disk_usage',return_value=SimpleNamespace(free=79*population.GIB)):
             with self.assertRaisesRegex(RuntimeError,'free-space'):job.check_budget()
+
+    def test_elapsed_time_does_not_stop_user_authorized_unlimited_run(self):
+        job=population.Population()
+        job.clock-=10*365*24*60*60
+        with patch.object(population.shutil,'disk_usage',return_value=SimpleNamespace(free=300*population.GIB)):
+            job.check_budget()
+        self.assertIsNone(job.status['budget']['seconds'])
