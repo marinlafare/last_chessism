@@ -1565,3 +1565,57 @@ target, leaving source/checkpoint and existing databases unchanged. Retain CPU/R
 and checkpoint timeout to 15 minutes in response to frequent-checkpoint warnings;
 require 260 GiB free before startup. Reuse unchanged mapping verification and run
 the updated supervisor tests. No general resume framework or relaxed constraints.
+
+
+## Authorized Stage D completion — 2026-11-21
+Source: c8c7ebce-9b76-47f8-9a04-5ce7af8cb8cd/Pasted text.txt.
+The user approves remaining D2/D3 together. This supersedes the historical
+population-first plan: full import is complete and all three volumes are frozen.
+No repeat import, volume reuse, full historical summary rebuild or live cutover.
+Use focused gates and one broader comparison near completion, as expressly
+requested; reuse verified source-identical evidence instead of repeated suites.
+
+### D2 — isolated application integration
+Entry: clean aa290e5, accepted A/B/C ancestry, D1 completion/clean shutdown verified.
+1. Update completion tracking and retain aggregate evidence; preserve exception files.
+2. Add dev_tools/compose.stage-d.yml, focused scripts/stage_d_* integration helpers
+   and tests/Stage D fixtures. Reuse cached runtime images with current source and
+   existing canonical initializer; no inherited .env, cloud credentials or live mounts.
+3. Named/marked disposable PostgreSQL, Redis, API, ARQ, Stockfish and frontend;
+   use synthetic accounts, representative fixtures and controlled archive responses.
+4. Exercise actual ingestion/extraction/engine/publication/ARQ/API/browser paths;
+   assertions cover failures/cancellation/attempt isolation/auth/analytics/export.
+   Reuse accepted regression gates where actual sources are unchanged.
+5. Correct only demonstrated defects in affected runtime adapters/use cases/UI,
+   recording reproduction and focused regression evidence before proceeding.
+Exit: reproducible environment and critical real-component/browser evidence, no
+new unexplained failures; syntax/build/architecture checks where relevant.
+Commit: test: verify isolated canonical application integration.
+
+### D3-backup — explicit PostgreSQL-only backup/restore
+Depends on isolated environment. Entry: reproduce Neo4j coupling and empty/partial
+restore rejection against unchanged code; existing focused backup baseline recorded.
+Files: operations/database_backup_job.py, database_snapshot.py,
+database_snapshot_restore.py, database_restore_tests.py, routers/backups.py and
+necessary backup request UI/worker callers; tests/test_*backup*, test_*snapshot*,
+focused Stage D PostgreSQL/restore fixtures.
+Add explicit backup scope, keep graph calls solely in combined mode; manifest
+identifies included components. Validate canonical identity and actual restored
+integrity against snapshot evidence without requiring nonempty derived summaries.
+Reject corrupt/incomplete archives and occupied targets before mutation; preserve
+existing combined workflow and recovery checkpoints. No permanent migration layer.
+Exit: focused regressions and actual disposable empty/partial/populated PostgreSQL
+snapshot/restore pass, corruption/version/overwrite refusal and combined path pass.
+Commit: fix: support canonical PostgreSQL-only backup and restore.
+
+### D3-final — one comparison and acceptance handoff
+Depends on D2 and D3-backup. Reuse focused evidence, run one necessary broader
+backend/worker/frontend comparison; retain exact preexisting debt, no weakened
+assertions or silent skips. Build, source boundaries/size, syntax, whitespace and
+integrity gates. Document setup, evidence matrix, limitations, changed files and
+local commits; gracefully stop owned disposable services after verification.
+No push/merge/deploy. Final independent review remains required.
+Long operations (>5 minutes) use a detached monitor with 120-second alternate-screen
+refresh and completion sound; return control after verified startup. Short checks
+run directly. No typechecker/linter added solely for this refactor; use existing
+project checks and note unavailable checks explicitly.

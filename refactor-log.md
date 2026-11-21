@@ -2833,3 +2833,27 @@ Fresh replacement started in chessism-stage-d-populate-20261120-retry, host PID
 574582, new volume chessism_stage_d_target_20261120_retry. The earlier partial target
 remains preserved. Monitor/evidence: .local-migrations/stage-d-population-20261120-retry.
 Return control after startup confirmation; full population and D2/D3 remain pending.
+
+
+### 2026-11-21 — D1 complete; remaining Stage D authorized
+Verified branch/clean aa290e5 and accepted ancestry. Full retry ended 01:48:13 CST,
+exit 0, 22 datasets / 453,671,870 committed rows; zero selected records remaining.
+Counts, schema, raw-score aggregates/samples and all FEN frequencies passed.
+Read-only Docker inspection confirmed expected owners, system identifiers, clean
+shutdown and absent PID files for all three retained volumes; no attached running
+containers. No servers restarted or volumes changed. Preserve 215 invalid-game
+exceptions and 1,605 incomplete ledger records. Importer/supervisor hashes match.
+Tracking now records D1 completion. User authorizes D2/D3 using a new small synthetic
+stack, explicit PostgreSQL-only backup/restore and one final broader comparison.
+Accepted historical evidence reused; no import, repair or full-scale refresh added.
+Next: focused baseline and isolated runtime startup. No application changes yet.
+
+D2 focused baseline: 52 checks pass, no failures/errors/skips. First setup stopped
+before execution because synthetic auth settings were absent; both logs retained.
+Startup initially exposed YAML flow-array quoting in tmpfs options (fixed before
+any database startup). The isolated PostgreSQL/Redis/ARQ/Stockfish then started;
+API needs pglast absent from the backup-only image, so use the cached Python3.10 API
+image which already declares it. Cached frontend lacks graphology/sigma; install
+current package-lock dependencies in a separate Stage D image. Original images and
+services are unchanged. Docker internal-only networks do not publish host ports on
+this host: only frontend gets a separate browser bridge; backend remains internal.

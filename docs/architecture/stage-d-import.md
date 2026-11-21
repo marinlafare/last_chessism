@@ -1,3 +1,8 @@
+> Completion update (2026-11-21): the replacement import finished successfully.
+> See stage-d-progress.md and evidence/stage-d-population-2026-11-21.json.
+> All three volumes are preserved and cleanly stopped. The operational descriptions
+> below are historical; do not restart either import or rebuild historical summaries.
+
 # Stage D1 — explicit historical population
 
 Stage D remains in progress. This document describes the verified mappings and

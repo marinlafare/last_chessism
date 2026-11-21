@@ -1,0 +1,176 @@
+{
+  "completed_at": "2026-11-21T01:48:13-06:00",
+  "exit_code": 0,
+  "elapsed_seconds": 44355.220089559,
+  "records": 453671870,
+  "datasets": {
+    "player": {
+      "table": "player",
+      "expected": 277777,
+      "copied": 277777
+    },
+    "player_stats": {
+      "table": "player_stats",
+      "expected": 28,
+      "copied": 28
+    },
+    "game_mode": {
+      "table": "game_mode",
+      "expected": 5,
+      "copied": 5
+    },
+    "standard_games": {
+      "table": "game",
+      "expected": 1211014,
+      "copied": 1211014
+    },
+    "archived_games": {
+      "table": "game",
+      "expected": 13587,
+      "copied": 13587
+    },
+    "standard_moves": {
+      "table": "moves",
+      "expected": 48056276,
+      "copied": 48056276
+    },
+    "archived_moves": {
+      "table": "moves",
+      "expected": 474812,
+      "copied": 474812
+    },
+    "opening_sequence": {
+      "table": "opening_sequence",
+      "expected": 5740213,
+      "copied": 5740213
+    },
+    "game_opening": {
+      "table": "game_opening",
+      "expected": 9596000,
+      "copied": 9596000
+    },
+    "months": {
+      "table": "months",
+      "expected": 4987,
+      "copied": 4987
+    },
+    "fen": {
+      "table": "fen",
+      "expected": 77981967,
+      "copied": 77981967
+    },
+    "fen_continuation": {
+      "table": "fen_continuation",
+      "expected": 214818507,
+      "copied": 214818507
+    },
+    "game_fen_association": {
+      "table": "game_fen_association",
+      "expected": 95484935,
+      "copied": 95484935
+    },
+    "account": {
+      "table": "account",
+      "expected": 1,
+      "copied": 1
+    },
+    "appearance_preset": {
+      "table": "appearance_preset",
+      "expected": 2,
+      "copied": 2
+    },
+    "appearance_override": {
+      "table": "appearance_override",
+      "expected": 3535,
+      "copied": 3535
+    },
+    "appearance_setting": {
+      "table": "appearance_setting",
+      "expected": 1,
+      "copied": 1
+    },
+    "matrix_definition": {
+      "table": "matrix_definition",
+      "expected": 0,
+      "copied": 0
+    },
+    "algorithm_definition": {
+      "table": "algorithm_definition",
+      "expected": 0,
+      "copied": 0
+    },
+    "algorithm_run": {
+      "table": "algorithm_run",
+      "expected": 29,
+      "copied": 29
+    },
+    "coefficient_research_experiment": {
+      "table": "coefficient_research_experiment",
+      "expected": 2,
+      "copied": 2
+    },
+    "opening_book_move": {
+      "table": "opening_book_move",
+      "expected": 8192,
+      "copied": 8192
+    }
+  },
+  "evaluations": {
+    "raw_totals": {
+      "positions": 77981967,
+      "scored": 75408203,
+      "minimum": -19999,
+      "maximum": 19999,
+      "score_sum": "2531014333",
+      "tablebase_positions": 1726202,
+      "dtz_sum": "-841400"
+    },
+    "sampled_identities": 8,
+    "fen_frequencies_match": true
+  },
+  "database": "chessism_canonical_stage_d_20261120_retry",
+  "schema_version": 17,
+  "target_bytes": 77909032295,
+  "source_read_only": true,
+  "derived_refresh_pending": true,
+  "integration_verified": false,
+  "exclusions": {
+    "invalid_standard_games": 142,
+    "invalid_archived_games": 73,
+    "incomplete_legacy_ledger": 1605
+  },
+  "volume_inspection_date": "2026-11-21",
+  "volume_inspection_method": "read-only pg_controldata and owner/PID files; Docker attached-container check; no database startup",
+  "volumes": [
+    {
+      "volume": "chessism_stage_d_source_20261119",
+      "owner": "chessism-stage-d-20261119",
+      "system_identifier": "7710043640362340367",
+      "cluster_state": "shut down",
+      "postmaster_pid_exists": false,
+      "running_attached_containers": []
+    },
+    {
+      "volume": "chessism_stage_d_target_20261120",
+      "owner": "chessism-stage-d-target-20261120",
+      "system_identifier": "7710303393513115664",
+      "cluster_state": "shut down",
+      "postmaster_pid_exists": false,
+      "running_attached_containers": []
+    },
+    {
+      "volume": "chessism_stage_d_target_20261120_retry",
+      "owner": "chessism-stage-d-target-20261120-retry",
+      "system_identifier": "7710337909391618064",
+      "cluster_state": "shut down",
+      "postmaster_pid_exists": false,
+      "running_attached_containers": []
+    }
+  ],
+  "evidence_sha256": {
+    "population-status.json": "63543d0aa494d93fba8db7d20a96a4c3566aaedd9e5f3770ee34e1f86cb62f93",
+    "population-ready.json": "83b315f18e1dfe3bf17e729ebde8034e9ab649750ad6cd7e776296c8a02f1903",
+    "import/import-result.json": "c0165da6e44c5726d8f78459c8073dcbdafa3080e0b1e884f071cf9d8e5e921a",
+    "population-commands.log": "c14f0ff300c717231f62f16580d896c9122174d8913abbbe0e39e621b426248c"
+  }
+}
