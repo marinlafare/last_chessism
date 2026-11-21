@@ -1,0 +1,197 @@
+# Only used with scripts/stage_d_integration.py and its sanitized source snapshot.
+# No historical volumes, host credentials, existing networks or .env files.
+name: chessism-stage-d-integration-20261121
+
+x-python: &python
+  image: sha256:ba1c705b2daf726ab8c6b4036f945413585fb657590933e2673e0424970721be
+  pull_policy: never
+  entrypoint: [python3, -B]
+  working_dir: /repo
+  read_only: true
+  volumes:
+    - ${CHESSISM_STAGE_D_SOURCE:?explicit source snapshot required}:/repo:ro
+  tmpfs: ['/tmp:rw,nosuid,size=256m', '/syzygy:rw,nosuid,size=1m']
+  networks: [isolated]
+  mem_limit: 1g
+  cpus: 1
+  init: true
+  stop_grace_period: 45s
+  labels:
+    chessism.owner: stage-d-integration-20261121
+  environment: &environment
+    PYTHONPATH: /repo:/repo/stockfish-batch-worker
+    PYTHONDONTWRITEBYTECODE: '1'
+    CHESSISM_STAGE_D: synthetic
+    DATABASE_URL: postgresql+asyncpg://stage_d:synthetic-only@pg/chessism_canonical_stage_d_test
+    REDIS_HOST: redis
+    AUTH_COOKIE_NAME: stage_d_auth
+    AUTH_GATE_COOKIE_NAME: stage_d_gate
+    AUTH_SESSION_TTL_DAYS: '1'
+    AUTH_GATE_TTL_MINUTES: '10'
+    AUTH_COOKIE_SECURE: 'false'
+    SUPERADMIN_GATE_CODE: synthetic-stage-d-only
+    STOCKFISH_STATUS_URL: http://stockfish-service:9999/status
+    ANALYSIS_CONCURRENCY: '1'
+    CHESSISM_EXPORT_ROOT: /tmp/stage-d-exports
+    CHESSISM_EXPORT_FREE_FLOOR_BYTES: '16777216'
+    CHESSISM_EXPORT_MAX_BYTES: '67108864'
+    MATRIX_ARTIFACT_DIR: /tmp/stage-d-matrices
+    ALGORITHM_WORK_DIR: /tmp/stage-d-algorithms
+    BACKUP_VOLUME_ROOT: /tmp/stage-d-backups
+
+services:
+  pg:
+    image: sha256:9a18aed4ecdd7db9e63f876ace8ef65166d9358ece23893eed8db9b1a7fa0b95
+    pull_policy: never
+    entrypoint: [sh, -c]
+    command:
+      - 'printf stage-d-integration-20261121 > /var/lib/postgresql/data/.stage-d-owner; exec docker-entrypoint.sh postgres -c shared_buffers=128MB'
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: chessism_canonical_stage_d_test
+      POSTGRES_USER: stage_d
+      POSTGRES_PASSWORD: synthetic-only
+    tmpfs: ['/var/lib/postgresql/data:rw,nosuid,size=2g']
+    networks: [isolated]
+    mem_limit: 1g
+    cpus: 1
+    stop_grace_period: 60s
+    labels:
+      chessism.owner: stage-d-integration-20261121
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U stage_d -d chessism_canonical_stage_d_test']
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  redis:
+    image: sha256:2a51817f79255c8b69f86a974459c2e0359aff81417d80158f2b9e541e6f4b33
+    pull_policy: never
+    command: [redis-server, --save, '', --appendonly, 'no']
+    read_only: true
+    tmpfs: ['/data:rw,nosuid,size=128m']
+    networks: [isolated]
+    mem_limit: 192m
+    cpus: 0.5
+    labels:
+      chessism.owner: stage-d-integration-20261121
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  initialize:
+    <<: *python
+    command: [tests/stage_d_runtime.py, initialize]
+    depends_on:
+      pg: {condition: service_healthy}
+
+  archives:
+    <<: *python
+    command: [tests/stage_d_runtime.py, archives]
+
+  stockfish-service:
+    image: sha256:8b1a8b0a7db5f3dcbacccc2d7a3b8c436c0d66fe26ee96dfea4e428ddd7dff9a
+    pull_policy: never
+    entrypoint: [python3, -B, -m, uvicorn, main:app, --host, 0.0.0.0, --port, '9999']
+    working_dir: /app
+    volumes:
+      - ${CHESSISM_STAGE_D_SOURCE}/stockfish-service:/app:ro
+      - ${CHESSISM_STAGE_D_SOURCE}/stockfish-batch-worker/stockfish_core:/core/stockfish_core:ro
+    environment:
+      PYTHONPATH: /core
+      PYTHONDONTWRITEBYTECODE: '1'
+      STOCKFISH_ENGINE_COUNT: '1'
+      REDIS_HOST: redis
+    read_only: true
+    tmpfs: ['/tmp:rw,nosuid,size=64m']
+    networks: [isolated]
+    mem_limit: 768m
+    cpus: 1
+    init: true
+    stop_grace_period: 45s
+    labels:
+      chessism.owner: stage-d-integration-20261121
+    depends_on:
+      redis: {condition: service_healthy}
+
+  api:
+    <<: *python
+    command: [tests/stage_d_runtime.py, api]
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      archives: {condition: service_started}
+      stockfish-service: {condition: service_started}
+
+  analysis:
+    <<: *python
+    command: [tests/stage_d_runtime.py, worker]
+    environment:
+      <<: *environment
+      QUEUE_NAME: analysis_queue
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      stockfish-service: {condition: service_started}
+
+  ingestion:
+    <<: *python
+    command: [tests/stage_d_runtime.py, worker]
+    environment:
+      <<: *environment
+      QUEUE_NAME: pipeline_queue
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      archives: {condition: service_started}
+
+  games:
+    <<: *python
+    command: [tests/stage_d_runtime.py, worker]
+    environment:
+      <<: *environment
+      QUEUE_NAME: games_queue
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      archives: {condition: service_started}
+
+  fen:
+    <<: *python
+    command: [tests/stage_d_runtime.py, worker]
+    environment:
+      <<: *environment
+      QUEUE_NAME: fen_queue
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  web:
+    image: chessism-stage-d-web:20261121
+    pull_policy: never
+    working_dir: /app
+    entrypoint: [sh, -c]
+    command: ['cp -a /source/. /app/ && exec node node_modules/vite/bin/vite.js --host 0.0.0.0 --port 6789 --strictPort']
+    volumes:
+      - ${CHESSISM_STAGE_D_SOURCE}/chessism_web:/source:ro
+    environment:
+      VITE_API_BASE_URL: /api
+      VITE_DEV_PROXY_TARGET: http://api:8000
+    ports: ['127.0.0.1:16789:6789']
+    networks: [isolated, browser]
+    mem_limit: 1g
+    cpus: 1
+    labels:
+      chessism.owner: stage-d-integration-20261121
+    depends_on: [api]
+
+networks:
+  isolated:
+    internal: true
+    labels:
+      chessism.owner: stage-d-integration-20261121
+  browser:
+    labels:
+      chessism.owner: stage-d-integration-20261121

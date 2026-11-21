@@ -1,0 +1,5 @@
+# Add the current declared frontend dependencies to the cached Node/Vite image.
+FROM chessism-web:latest
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund

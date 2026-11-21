@@ -21,6 +21,7 @@ COPY worker.py .
 
 # --- NEW: Copy the new API directory ---
 COPY chessism_api/ ./chessism_api
+COPY stockfish-batch-worker/stockfish_core/ ./stockfish_core
 
 # Expose the port the app runs on
 EXPOSE 8000

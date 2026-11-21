@@ -9014,12 +9014,19 @@
       {
         "id": "D2",
         "name": "Isolated actual application and browser integration",
-        "status": "in_progress"
+        "status": "completed",
+        "verification": {
+          "backend_methods_passed": 10,
+          "browser_checkpoints_passed": 23,
+          "read_export_methods_passed": 2,
+          "packaging_smoke": "passed",
+          "detail": "docs/architecture/stage-d-integration.md"
+        }
       },
       {
         "id": "D3-backup",
         "name": "Explicit PostgreSQL-only snapshot and empty/partial restore",
-        "status": "pending"
+        "status": "in_progress"
       },
       {
         "id": "D3-final",

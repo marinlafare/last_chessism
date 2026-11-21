@@ -2857,3 +2857,16 @@ image which already declares it. Cached frontend lacks graphology/sigma; install
 current package-lock dependencies in a separate Stage D image. Original images and
 services are unchanged. Docker internal-only networks do not publish host ports on
 this host: only frontend gets a separate browser bridge; backend remains internal.
+
+### 2026-11-21 — D2 actual integration completed; D3 backup correction started
+Real private API/ARQ/Redis/PostgreSQL/Stockfish workflow: ten backend methods pass
+(nine in application-third.log plus the exact frozen-preview rerun after supplying
+the private empty Syzygy directory). Full-app Firefox: 23 checkpoints, no runtime
+errors. Analytics/research and actual ARQ Parquet export: two further checks pass.
+Only demonstrated runtime defect: Dockerfile omitted stockfish_core; reproduced
+ModuleNotFoundError, added COPY, current application packaging smoke passes offline.
+See stage-d-integration.md for exact setup failures and evidence limits.
+D3 red gate: eight new tests produce one failure/four errors, reproducing graph
+coupling and empty/partial restore rejection. Baseline application source unchanged
+for this red run. Implement explicit scope and preserve older graph recovery points.
+No historical volume, backup, existing service or production data accessed.
