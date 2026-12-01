@@ -61,8 +61,9 @@ environment uses declared dependencies, not weakened application checks.
 
 No production GCP, actual remote Chess.com, CUDA/GPU, live Syzygy, large historical
 summary rebuild, or historical-target activation is claimed. Accepted A/B/C
-regressions cover deterministic retry/deadline/cancellation races; final comparison
-will supplement, rather than replace, that evidence.
+regressions cover deterministic retry/deadline/cancellation races. The final comparison
+supplements that evidence; see [the completion handoff](stage-d-completion.md).
 
-D3 PostgreSQL-only backup/restore and the final broader comparison remain pending.
-Stage D is not yet accepted.
+D3 and the broader comparison are complete. The raw evidence is retained in
+`evidence/stage-d-completion-2026-12-01.tar.gz`; the disposable stack has been removed.
+Stage D still requires independent acceptance.

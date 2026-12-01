@@ -1,0 +1,235 @@
+{
+  "date": "2026-12-01",
+  "timezone": "America/Mexico_City",
+  "status": "implemented_verified_pending_independent_review",
+  "formally_accepted": false,
+  "repository": "/home/jon/Desktop/workshop/last_chessism",
+  "branch": "refactor/p1-analysis-failure-propagation",
+  "accepted_ancestor": "5e12a21",
+  "completion_entry": "aa290e5",
+  "tested_commit": "424d47eed2dbf3c65f42c76cb75686ae7f63cd33",
+  "local_stage_d_commits": [
+    {
+      "sha": "b42a3de5ab4b211350dfba6b61f34e444f843ce8",
+      "title": "chore: prepare bounded isolated Stage D source restore"
+    },
+    {
+      "sha": "e825be75213a872e9ba581c707df5c8f25392237",
+      "title": "fix: revalidate retained Stage D source after evidence loss"
+    },
+    {
+      "sha": "0f164786efb0b9e4e538ee835950e9d958267a39",
+      "title": "feat: map historical records into isolated canonical storage"
+    },
+    {
+      "sha": "aa290e5d4bd414f9860f39a08a80c31a22bb615b",
+      "title": "fix: remove population time cutoff and tune isolated bulk checkpoints"
+    },
+    {
+      "sha": "ddb8cd86485a572f7fc25ac1e2009ca8b17fbe4b",
+      "title": "docs: record completed historical import and remaining Stage D scope"
+    },
+    {
+      "sha": "35eb296fa9ce9141d3dac2140e8795954c577972",
+      "title": "test: verify isolated canonical application integration"
+    },
+    {
+      "sha": "424d47eed2dbf3c65f42c76cb75686ae7f63cd33",
+      "title": "fix: support canonical PostgreSQL-only backup and restore"
+    }
+  ],
+  "final_checkpoint": "The commit containing this metadata; documentation/evidence only.",
+  "changed_files_since_accepted_stages": [
+    "M\tDockerfile",
+    "M\tchessism_api/database/neo4j/backup.py",
+    "A\tchessism_api/operations/backup_scope.py",
+    "M\tchessism_api/operations/database_backup_job.py",
+    "M\tchessism_api/operations/database_restore_tests.py",
+    "M\tchessism_api/operations/database_snapshot.py",
+    "M\tchessism_api/operations/database_snapshot_restore.py",
+    "M\tchessism_api/operations/database_snapshot_retention.py",
+    "M\tchessism_api/routers/backups.py",
+    "A\tchessism_web/scripts/test-stage-d-browser.mjs",
+    "M\tchessism_web/src/pages/DatabaseBackups.jsx",
+    "M\tchessism_web/src/pages/backups/backupsApi.js",
+    "A\tdev_tools/Dockerfile.stage-d-web",
+    "A\tdev_tools/compose.stage-d.yml",
+    "A\tdocs/architecture/evidence/stage-d-population-2026-11-21.json",
+    "A\tdocs/architecture/evidence/stage-d-representative-2026-11-20.tar.gz",
+    "A\tdocs/architecture/stage-d-backup.md",
+    "A\tdocs/architecture/stage-d-import.md",
+    "A\tdocs/architecture/stage-d-integration.md",
+    "A\tdocs/architecture/stage-d-progress.md",
+    "M\trefactor-log.md",
+    "M\trefactor-manifest.json",
+    "M\trefactor-plan.md",
+    "A\tscripts/stage_d_import.py",
+    "A\tscripts/stage_d_integration.py",
+    "A\tscripts/stage_d_populate.py",
+    "A\tscripts/stage_d_restore_source.py",
+    "M\ttests/check_snapshot_roundtrip.py",
+    "A\ttests/check_stage_d_application.py",
+    "A\ttests/check_stage_d_backup.py",
+    "A\ttests/check_stage_d_import_postgres.py",
+    "A\ttests/check_stage_d_reads.py",
+    "A\ttests/stage_d_legacy_fixture.sql",
+    "A\ttests/stage_d_runtime.py",
+    "M\ttests/test_neo4j_backup.py",
+    "A\ttests/test_postgres_backup_mode.py",
+    "A\ttests/test_snapshot_scope.py",
+    "A\ttests/test_stage_d_population.py",
+    "A\ttests/test_stage_d_restore_source.py"
+  ],
+  "changed_files_completion_implementation": [
+    "M\tDockerfile",
+    "M\tchessism_api/database/neo4j/backup.py",
+    "A\tchessism_api/operations/backup_scope.py",
+    "M\tchessism_api/operations/database_backup_job.py",
+    "M\tchessism_api/operations/database_restore_tests.py",
+    "M\tchessism_api/operations/database_snapshot.py",
+    "M\tchessism_api/operations/database_snapshot_restore.py",
+    "M\tchessism_api/operations/database_snapshot_retention.py",
+    "M\tchessism_api/routers/backups.py",
+    "A\tchessism_web/scripts/test-stage-d-browser.mjs",
+    "M\tchessism_web/src/pages/DatabaseBackups.jsx",
+    "M\tchessism_web/src/pages/backups/backupsApi.js",
+    "A\tdev_tools/Dockerfile.stage-d-web",
+    "A\tdev_tools/compose.stage-d.yml",
+    "A\tdocs/architecture/evidence/stage-d-population-2026-11-21.json",
+    "A\tdocs/architecture/stage-d-backup.md",
+    "M\tdocs/architecture/stage-d-import.md",
+    "A\tdocs/architecture/stage-d-integration.md",
+    "M\tdocs/architecture/stage-d-progress.md",
+    "M\trefactor-log.md",
+    "M\trefactor-manifest.json",
+    "M\trefactor-plan.md",
+    "A\tscripts/stage_d_integration.py",
+    "M\ttests/check_snapshot_roundtrip.py",
+    "A\ttests/check_stage_d_application.py",
+    "A\ttests/check_stage_d_backup.py",
+    "A\ttests/check_stage_d_reads.py",
+    "A\ttests/stage_d_runtime.py",
+    "M\ttests/test_neo4j_backup.py",
+    "A\ttests/test_postgres_backup_mode.py",
+    "A\ttests/test_snapshot_scope.py"
+  ],
+  "completion_checkpoint_files": [
+    "docs/architecture/stage-d-completion.md",
+    "docs/architecture/stage-d-progress.md",
+    "docs/architecture/stage-d-integration.md",
+    "docs/architecture/stage-d-backup.md",
+    "docs/architecture/evidence/stage-d-completion-2026-12-01.tar.gz",
+    "docs/architecture/evidence/stage-d-completion-2026-12-01.json",
+    "refactor-log.md",
+    "refactor-manifest.json"
+  ],
+  "archive": {
+    "path": "docs/architecture/evidence/stage-d-completion-2026-12-01.tar.gz",
+    "sha256": "137499b3c23fa79b8bd5f933b958b9d5315184978dd2c36336d6f7659873f4d5",
+    "bytes": 627249
+  },
+  "checks": {
+    "D1_postgresql": 27,
+    "D1_safety": 18,
+    "D2_backend_methods": 10,
+    "D2_read_export_methods": 2,
+    "D2_browser_checkpoints": 23,
+    "D3_distinct_focused_unit_checks": 57,
+    "D3_actual_postgresql_methods": 4,
+    "D3_browser_checkpoints": 6,
+    "api_baseline": {
+      "tests": 1337,
+      "failures": 1,
+      "errors": 4,
+      "skips": 238
+    },
+    "api_current": {
+      "tests": 1348,
+      "failures": 1,
+      "errors": 4,
+      "skips": 238
+    },
+    "api_import_followups": {
+      "passed": 16,
+      "remaining_genuine_baseline_failure": 1,
+      "remaining_genuine_baseline_errors": 2
+    },
+    "frontend_broad_each": {
+      "tests": 357,
+      "passed": 353,
+      "failed": 4,
+      "skips": 0
+    },
+    "frontend_navigation_layout_followups": {
+      "baseline": "pass",
+      "current": "pass",
+      "genuine_unchanged_appearance_failures": 3
+    },
+    "worker_combined": {
+      "distinct_tests": 287,
+      "passed": 284,
+      "skipped": 3,
+      "unresolved_failures_or_errors": 0,
+      "split_dependency_environments": true
+    },
+    "production_frontend_build": "passed",
+    "comparison_passed": true,
+    "source_integrity": {
+      "files_verified": 1627,
+      "mismatches": []
+    }
+  },
+  "resources": {
+    "checked_at": "2026-12-01T22:37:03.504931+00:00",
+    "containers": {
+      "chessism-stage-d-final-20261201": [],
+      "chessism-stage-d-integration-20261121": []
+    },
+    "networks": {
+      "chessism-stage-d-final-20261201": [],
+      "chessism-stage-d-integration-20261121": []
+    },
+    "preserved_volumes": {
+      "chessism_stage_d_source_20261119": {
+        "name": "chessism_stage_d_source_20261119",
+        "labels": {
+          "chessism.role": "historical-source",
+          "chessism.run": "20261119",
+          "chessism.stage": "D"
+        },
+        "created_at": "2026-11-19T18:26:13-06:00",
+        "running_attached_containers": []
+      },
+      "chessism_stage_d_target_20261120": {
+        "name": "chessism_stage_d_target_20261120",
+        "labels": {
+          "chessism.role": "canonical-target",
+          "chessism.run": "20261120",
+          "chessism.stage": "D"
+        },
+        "created_at": "2026-11-20T11:15:01-06:00",
+        "running_attached_containers": []
+      },
+      "chessism_stage_d_target_20261120_retry": {
+        "name": "chessism_stage_d_target_20261120_retry",
+        "labels": {
+          "chessism.role": "canonical-target",
+          "chessism.run": "20261120-retry",
+          "chessism.stage": "D"
+        },
+        "created_at": "2026-11-20T13:28:57-06:00",
+        "running_attached_containers": []
+      }
+    },
+    "no_owned_containers_or_networks": true,
+    "no_running_historical_mounts": true
+  },
+  "limits": [
+    "Independent acceptance pending",
+    "Historical summaries and activation excluded",
+    "No production/GCP/remote Chess.com/GPU/real Syzygy verification",
+    "No physical backup-volume admission or actual Neo4j dump/load rerun",
+    "Existing broad-suite debt and opt-in skips retained",
+    "Offline API packaging smoke uses cached dependencies"
+  ]
+}

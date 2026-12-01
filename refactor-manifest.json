@@ -8,7 +8,7 @@
   "authorization": "User explicitly requested implementation of the attached design; no additional design approval is pending.",
   "total_chunks": 6,
   "current_chunk": 6,
-  "status": "stage_d_in_progress",
+  "status": "stage_d_implemented_verified_pending_independent_review",
   "preflight_passed": true,
   "initial_worktree_clean": true,
   "verification": {
@@ -8678,15 +8678,15 @@
     "next_action": "Preserve accepted guarantees during Stage D."
   },
   "stage_d": {
-    "status": "in_progress",
+    "status": "implemented_verified_pending_independent_review",
     "baseline": "5e12a21938812bbaf33d9c18326117471fa84770",
     "authorization": "c8c7ebce-9b76-47f8-9a04-5ce7af8cb8cd/Pasted text.txt",
     "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-20261120",
-    "current_activity": "D2 isolated stack startup: cached API dependency selection and frontend dependency update",
+    "current_activity": "Implementation and verification complete; independent Stage D acceptance review is next",
     "activities": {
       "D1": "completed",
-      "D2": "in_progress",
-      "D3": "pending"
+      "D2": "completed",
+      "D3": "completed"
     },
     "independent_acceptance": false,
     "source_checkpoint": "/main-monitor-db-backups/chessism/refactor-checkpoints/p1-20261110T213730Z-b72de27c9a69",
@@ -8705,20 +8705,9 @@
       "errors": 0,
       "skips": 0
     },
-    "pending_process": {
-      "container": "chessism-stage-d-populate-20261120-retry",
-      "initial_host_pid": 574582,
-      "source_volume": "chessism_stage_d_source_20261119",
-      "target_volume": "chessism_stage_d_target_20261120_retry",
-      "workspace": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120-retry",
-      "monitor": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120-retry/monitor.py",
-      "status_file": "/home/jon/Desktop/workshop/last_chessism/.local-migrations/stage-d-population-20261120-retry/evidence/population-status.json",
-      "completion_verified": true,
-      "time_limit_seconds": null,
-      "status": "finished"
-    },
-    "handoff": "docs/architecture/stage-d-progress.md",
-    "next_action": "Establish separate synthetic integration stack; never attach or repopulate preserved historical volumes",
+    "pending_process": null,
+    "handoff": "docs/architecture/stage-d-completion.md",
+    "next_action": "Independent Stage D acceptance review of committed code and saved evidence; no historical import, summary rebuild or cutover",
     "original_restore_evidence": {
       "temporary_directory_unavailable": true,
       "volume_identity_verified": true,
@@ -9036,12 +9025,25 @@
           "errors": 0,
           "skips": 0,
           "detail": "docs/architecture/stage-d-backup.md"
-        }
+        },
+        "commit": "424d47e"
       },
       {
         "id": "D3-final",
         "name": "One broader comparison and independent acceptance handoff",
-        "status": "in_progress"
+        "status": "completed",
+        "verification": {
+          "comparison_passed": true,
+          "summary": "docs/architecture/evidence/stage-d-completion-2026-12-01.json",
+          "archive": {
+            "path": "docs/architecture/evidence/stage-d-completion-2026-12-01.tar.gz",
+            "sha256": "137499b3c23fa79b8bd5f933b958b9d5315184978dd2c36336d6f7659873f4d5",
+            "bytes": 627249
+          },
+          "detail": "docs/architecture/stage-d-completion.md",
+          "formal_acceptance": false
+        },
+        "commit": "Commit containing docs/architecture/stage-d-completion.md (documentation/evidence checkpoint)"
       }
     ],
     "focused_baseline": {
@@ -9053,6 +9055,28 @@
       "log": ".local-migrations/stage-d-integration-20261121/evidence/baseline-focused-2.log",
       "setup_attempt": "baseline-focused.log: missing synthetic AUTH_COOKIE_NAME; no tests executed"
     },
-    "integration_workspace": ".local-migrations/stage-d-integration-20261121"
+    "integration_workspace": ".local-migrations/stage-d-integration-20261121",
+    "final_verification": {
+      "workspace": ".local-migrations/stage-d-final-20261201",
+      "pid": null,
+      "status": "finished",
+      "source_commit": "424d47e",
+      "baseline": "aa290e5",
+      "monitor": ".local-migrations/stage-d-final-20261201/monitor.py",
+      "note": "Reviewed saved baseline/candidate results and focused dependency/layout followups. No new application failures. Genuine baseline debt and unchanged opt-in skips remain; see completion handoff.",
+      "reason": "Initial launcher recursion, reporting collision and fixture/layout errors retained as invalid evidence; corrected component runs and focused followups supply valid evidence.",
+      "comparison_passed": true,
+      "summary": "docs/architecture/evidence/stage-d-completion-2026-12-01.json",
+      "archive": {
+        "path": "docs/architecture/evidence/stage-d-completion-2026-12-01.tar.gz",
+        "sha256": "137499b3c23fa79b8bd5f933b958b9d5315184978dd2c36336d6f7659873f4d5",
+        "bytes": 627249
+      },
+      "cleanup": "No owned Stage D containers or networks remain; all three frozen historical volumes exist without running mounts.",
+      "source_integrity": {
+        "files_verified": 1627,
+        "mismatches": []
+      }
+    }
   }
 }

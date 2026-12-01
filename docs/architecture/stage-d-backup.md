@@ -72,12 +72,14 @@ On resumption, every changed backup application file matched its tested sanitize
 snapshot byte-for-byte (`source-recovery-20261201.json`). Browser source files also
 matched; the browser runner itself had executed directly from the repository.
 
-## Limits and next action
+## Limits and handoff
 
 Physical backup-volume/mount admission and actual Neo4j offline dump/load were
 not rerun. Combined dispatch, controller safety, companion checksum and retention
 contracts pass their focused regressions. No large historical snapshot/restore,
 summary rebuild, cloud access or deployment is claimed.
 
-Next: one broader baseline comparison, frontend production build, final evidence
-archive and independent acceptance handoff. Do not repeat the historical import.
+The broader comparison and frontend production build are complete. See
+[the completion handoff](stage-d-completion.md) for the exact baseline debt and
+`evidence/stage-d-completion-2026-12-01.tar.gz` for the retained logs and reports.
+Next: independent acceptance review. Do not repeat the historical import.

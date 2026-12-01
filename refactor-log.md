@@ -2884,3 +2884,70 @@ valid, missing/negative/inconsistent coverage is not. Restore guards reject exis
 databases and wrong sockets. Retention preserves older graph recovery points.
 No canonical schema, scores, ingestion/analysis or accepted A/B/C behavior changed.
 Next: one broader baseline comparison/build and final handoff; no formal acceptance.
+
+Final comparison launched 2026-12-01, supervisor PID 43942.
+Workspace: .local-migrations/stage-d-final-20261201. Confirmed baseline API
+container running on its private internal Redis network. Baseline aa290e5 matches
+all saved source bytes; candidate 424d47e is an immutable sanitized snapshot.
+Worker sources match baseline exactly. Six phases: baseline/current API suites,
+worker suite including small real-Stockfish checks, baseline/current frontend
+tests, frontend production build. Built-in opt-in skips are recorded unchanged,
+not suppressed. Full failures/errors and identities are saved for comparison.
+Monitor refreshes one screen every 120 seconds and sounds at termination.
+Return control; do not claim Stage D complete before inspecting comparison and
+cleanup records. Old D2 stack removed; only owned final verification resources run.
+
+### 2026-12-01 — Final verifier hang diagnosed and stopped
+User reported over three hours in phase 1. Temporary suite_runner.py lacked a
+__main__ guard; spawn children reran all discovery, overwrote partial reports and
+left the parent waiting. This is an agent-created verification harness defect,
+not application progress or a valid baseline. All invalid logs/results are retained
+in stage-d-final-20261201/evidence/invalid-launcher-attempt.
+SIGINT and SIGTERM did not release the hung process. Inspected ownership, all
+mounts and processes: only readonly source, writable temporary evidence and
+ephemeral Redis; no PG connections or database volumes. Terminated only that test
+container; cleanup.json confirms Redis/network cleanup with no errors.
+Corrected entry guard, added Docker init and heartbeat/current-test reporting.
+No application tests were altered. Verify multiprocessing regression first, then
+retry the still-required one valid broader comparison. Historical data untouched.
+
+### 2026-12-01 — D3 final comparison reviewed; Stage D implementation complete
+Valid immutable baseline aa290e5 versus candidate 424d47e: API 1,337 versus 1,348
+tests, same one failure/four errors/238 opt-in skips; all 11 added tests pass.
+Two import errors were environmental: 12 cancellation checks pass with the existing
+worker-test import path, and four cloud-read recovery checks pass in the cached
+controller dependency image, offline. The remaining baseline debt is one assertion
+failure and two fixture errors, documented with exact identities/traces.
+
+Frontend 357 tests in each snapshot, same four failure records, no skips. Three are
+existing appearance failures. The fourth was the verifier's missing root Compose
+file; that exact navigation test passes on both complete snapshots. This corrects
+the earlier classification of all four as application debt. Production build,
+frontend boundaries and source-size checks pass; large-bundle warning retained.
+Worker main run: 272 collected, 268 pass, two dependency import errors, two existing
+opt-in skips. Only the two failed modules were rerun in the cached API dependency
+image: 17 collected, 16 pass, one existing forced-restart opt-in skip. Combined:
+287 distinct tests, 284 pass, three existing opt-in skips, no unresolved failure or
+error. Worker source is byte-identical to baseline. No cloud resources contacted.
+
+Additional temporary harness mistakes are retained, not presented as passes:
+unittest test.id attribute collision, report-directory permissions, incomplete
+frontend file layout and a coordinator reaching comparison before the separately
+running frontend report finished. All final reports were subsequently complete.
+Saved-result comparison now passes; no application tests/assertions were changed.
+All 1,627 non-documentation hashes match the tested candidate. Python syntax and
+Git whitespace checks pass. No valid broad suite was repeated merely for ceremony.
+
+D2/D3 evidence, red failures, invalid attempts, exact baseline traces, source hashes,
+scripts and cleanup records are archived at
+docs/architecture/evidence/stage-d-completion-2026-12-01.tar.gz, SHA256
+137499b3c23fa79b8bd5f933b958b9d5315184978dd2c36336d6f7659873f4d5.
+Metadata includes the complete Stage D changed-file and local-commit inventory.
+All owned Stage D test containers/networks are removed. No task supervisor remains;
+the monitor reports finished. All three historical volumes retain expected names
+and labels, with no running mounts. No database/backup restart, reimport, historical
+summary rebuild, production change, push, merge or deployment occurred in D2/D3.
+
+Completion handoff: docs/architecture/stage-d-completion.md. D1/D2/D3 implementation
+and verification are complete. Stage D is NOT formally accepted; the next action
+is the user's independent acceptance review. Stop implementation at this checkpoint.

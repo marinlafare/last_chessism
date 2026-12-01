@@ -1,4 +1,4 @@
-# Stage D — historical import complete; application integration in progress
+# Stage D — implementation and verification complete; independent review pending
 
 Authorization: `c8c7ebce-9b76-47f8-9a04-5ce7af8cb8cd/Pasted text.txt`.
 Entry: branch `refactor/p1-analysis-failure-propagation`, clean `aa290e5`.
@@ -24,13 +24,21 @@ clean shutdown, no postmaster PID and no running attached containers for all thr
 Do not restart the importer, attach these volumes to application services, or
 rebuild their summaries. Historical readiness/activation are separate activities.
 
-## Remaining authorized work
-D2: one new small isolated canonical PostgreSQL/Redis/ARQ/Stockfish/API/frontend
-stack, synthetic accounts and representative records, real application/browser
-checks and focused fixes only for demonstrated integration defects.
-D3: explicit PostgreSQL-only backup/restore, empty/partial/corrupt/schema cases,
-then one necessary broader comparison and independent acceptance handoff.
+## Completion checkpoint — December 1, 2026
+D2 passes real synthetic PostgreSQL/Redis/ARQ/Stockfish/API integration: ten backend
+methods, two read/export methods and 23 browser checkpoints. The demonstrated API
+image packaging omission is corrected in `35eb296`.
+D3 explicit PostgreSQL-only backup/restore is implemented in `424d47e`: 57 distinct
+focused unit checks, four real PostgreSQL methods and six browser checkpoints pass.
+The final broader comparison introduces no additional application failures. Existing
+debt, opt-in skips, missing-dependency followups and invalid launcher attempts are
+reported separately in [the completion handoff](stage-d-completion.md).
 
-Current next action: establish isolated environment and focused baseline.
-No existing data/services/backups/GCP changes; no push, merge, deployment or cutover.
-Stage D is **not complete or accepted**. Earlier process history is in refactor-log.md.
+All owned disposable containers and networks are removed. The three frozen volumes
+still exist with their expected labels and no running mounts. No historical database
+was restarted for these checks; no recovery backup or live resource was changed.
+
+Next: **one independent Stage D acceptance review** of the code and saved evidence.
+Stage D implementation is complete, but it is **not formally accepted**. No further
+implementation, historical summary rebuilding, activation, push, merge or deployment
+is authorized by this completion checkpoint. Earlier history is in refactor-log.md.
