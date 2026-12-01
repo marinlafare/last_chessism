@@ -1,4 +1,7 @@
-# Stage D — implementation and verification complete; independent review pending
+# Stage D — accepted with documented limitations; architectural project closed
+
+Final independent acceptance: December 1, 2026, checkpoint `3486d94`. All nine
+original findings are resolved. [Closure record](refactor-closure.md).
 
 Authorization: `c8c7ebce-9b76-47f8-9a04-5ce7af8cb8cd/Pasted text.txt`.
 Entry: branch `refactor/p1-analysis-failure-propagation`, clean `aa290e5`.
@@ -38,7 +41,8 @@ All owned disposable containers and networks are removed. The three frozen volum
 still exist with their expected labels and no running mounts. No historical database
 was restarted for these checks; no recovery backup or live resource was changed.
 
-Next: **one independent Stage D acceptance review** of the code and saved evidence.
-Stage D implementation is complete, but it is **not formally accepted**. No further
-implementation, historical summary rebuilding, activation, push, merge or deployment
-is authorized by this completion checkpoint. Earlier history is in refactor-log.md.
+Stage D and the Chessism V1 architectural refactor are **formally accepted with
+documented limitations**. No architectural task or further acceptance cycle remains.
+The [operational handoff](chessism-v1-operational-handoff.md) describes future work
+requiring separate authorization; no summary rebuilding, activation, push, merge or
+deployment is authorized by this closure. Earlier history is in refactor-log.md.

@@ -1,4 +1,9 @@
-# Stage A implementation handoff — independent acceptance pending
+# Stage A — accepted
+
+Closure update, December 1, 2026: Stage A and its numeric correction are formally
+accepted. [Project closure](refactor-closure.md). The original implementation
+handoff below retains historical pending-review and next-action statements;
+they are superseded by acceptance and do not authorize further work.
 
 Branch: `refactor/p1-analysis-failure-propagation`.
 Implementation checkpoint: `782d1f2` (all Stage A changes and final evidence).

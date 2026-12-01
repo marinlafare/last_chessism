@@ -1,5 +1,10 @@
 # Stage B — bounded analysis execution and cloud dependencies
 
+Closure update, December 1, 2026: Stage B and its cancellation correction are
+formally accepted; documented limitations remain. [Project closure](refactor-closure.md).
+The following implementation handoff is historical; its pending-review/next-action
+statements are superseded and do not authorize further work.
+
 Implemented and verified on 2026-11-19; **independent Stage B acceptance pending**.
 Stage A remains formally accepted. No Stage C/D work is authorized or started.
 

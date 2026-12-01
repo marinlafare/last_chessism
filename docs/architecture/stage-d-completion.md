@@ -1,13 +1,15 @@
-# Stage D completion and independent-review handoff
+# Stage D — accepted with documented limitations
 
 December 1, 2026, America/Mexico_City. Repository:
 `/home/jon/Desktop/workshop/last_chessism`; branch
 `refactor/p1-analysis-failure-propagation`. Tested application commit: `424d47e`.
 Accepted A/B/C ancestor `5e12a21` and completion-entry `aa290e5` are both ancestors.
 
-**Implementation and verification are complete; independent acceptance is pending.**
-This is the implementation agent's evidence handoff, not an acceptance review.
-No additional application change is proposed. Review the actual commits and tests.
+**Formally accepted with documented limitations at `3486d94` on December 1, 2026.**
+The final independent review accepted Stage D and the architectural refactor as a
+whole, with no blocking defects. See [the closure record](refactor-closure.md).
+The implementation evidence below is retained; reporting corrections from that
+review are incorporated in this document without changing underlying records.
 
 ## Historical population and preservation
 
@@ -88,7 +90,7 @@ baseline. Full identities, traces, skips and comparison logic are archived.
 | Frontend navigation followup | Exact affected test passes on both snapshots with repository layout | Three genuine appearance failures remain; 354 distinct passes overall |
 | Worker main run | 272 collected; 268 pass, 2 failed imports, 2 opt-in skips | Missing cached-image dependencies, not worker changes |
 | Worker import followup | 17 collected; 16 pass, 1 existing opt-in skip | Both modules import and execute with declared dependencies |
-| Worker combined evidence | 287 distinct tests: 284 pass, 3 existing opt-in skips | No unresolved failure/error; split execution, not a single all-green run |
+| Worker combined evidence | 287 executions: 284 pass, 3 existing opt-in skips; 272 unique identities: 269 pass, 3 skip | Fifteen duplicate discoveries; no unresolved failure/error; split execution, not a single all-green run |
 | Frontend production build | Passed | Architecture/source-size gates pass; existing large-bundle warning remains |
 
 Unresolved application-test debt, reproduced on unchanged baseline:
@@ -138,11 +140,20 @@ No historical import, restore or large summary job was repeated.
 The final comparator reads saved reports only. It checks new/missing test identities,
 diagnostics, skips, supplemental module coverage, source hashes and cleanup evidence.
 Its final result is `comparison_passed: true`, meaning no new unexplained application
-regression—not that every broad-suite test passes. The monitor now reports finished.
+regression—not that every broad-suite test passes. The original stalled supervisor
+ended unsuccessfully. The last supervisor retry also exited 1 (`Missing TAP summary:
+web-current-tests`); aggregation was completed only after the component reports were
+available. The monitor's later `exit_code: 0` is an aggregate review disposition,
+not a successful exit of that supervisor. The underlying status files and logs are
+unchanged. Verification completion and process exit status are distinct facts.
 
 Durable raw evidence: [completion archive](evidence/stage-d-completion-2026-12-01.tar.gz).
 Its checksum, complete changed-file/commit inventory and summary are in
 [completion metadata](evidence/stage-d-completion-2026-12-01.json).
+That metadata is an immutable pre-review record: its `distinct_tests: 287` wording
+and pending-acceptance fields are superseded by this narrative and the closure
+record, not rewritten. The append-only log likewise retains earlier wording with
+a dated correction appended.
 The archive includes passing/red/failed-setup logs, full test reports, comparison,
 source hashes, resource audit and temporary verifier scripts. Invalid attempts are
 explicitly named. The supervisor is retained as execution history, not a recommended
@@ -170,10 +181,11 @@ implementation are unchanged by D2/D3. Existing P1 cancellation/attempt/failure
 regressions and actual D2 failures/outcomes supplement that source evidence.
 
 Local completion commits: `ddb8cd8` (tracking), `35eb296` (D2 integration and
-packaging), `424d47e` (D3 backup/restore); the final documentation/evidence checkpoint
-is the commit containing this handoff. Earlier Stage D commits are retained and
-enumerated in metadata. Nothing has been pushed or merged in this completion work.
+packaging), `424d47e` (D3 backup/restore), and `3486d94` (accepted evidence checkpoint).
+Earlier Stage D commits are retained and enumerated in metadata. Nothing has been
+pushed or merged in this completion or closure work.
 
-**Next action:** independently review Stage D against its authorization using this
-evidence and actual diffs, then issue an acceptance verdict. Do not repeat the
-historical import, start a cutover or begin unrelated refactoring during that review.
+**Architectural work is closed.** The separate
+[operational handoff](chessism-v1-operational-handoff.md) is a proposal requiring
+explicit authorization before execution. Acceptance does not authorize a historical
+reimport, database activation, service deployment, push, merge or cutover.

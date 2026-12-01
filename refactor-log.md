@@ -2951,3 +2951,36 @@ summary rebuild, production change, push, merge or deployment occurred in D2/D3.
 Completion handoff: docs/architecture/stage-d-completion.md. D1/D2/D3 implementation
 and verification are complete. Stage D is NOT formally accepted; the next action
 is the user's independent acceptance review. Stop implementation at this checkpoint.
+
+### 2026-12-01 — Independent acceptance recorded; architectural project CLOSED
+The final independent reviewer formally ACCEPTED WITH DOCUMENTED LIMITATIONS
+Stage D and the Chessism V1 architectural refactor at 3486d94. The user confirmed
+acceptance and authorized documentation-only closure. Verified repository, branch,
+HEAD and clean working tree at that checkpoint before editing. Stage A: Accepted;
+Stage B: Accepted; Stage C: Accepted; Stage D: Accepted with documented limitations.
+All nine original architectural findings are resolved. No blocking defect remains.
+
+Reporting correction to the previous entry: worker evidence contains 287 executions
+(284 passing executions, three existing opt-in skips), not 287 distinct tests.
+There are 272 unique identities: 269 passed and three skipped; fifteen discoveries
+repeat tests. The original stalled launcher ended unsuccessfully, and the last
+supervisor retry exited 1 before aggregation. Later comparison success and the
+monitor's exit_code 0 describe the aggregate review disposition, not a successful
+supervisor process exit or an entirely passing broad suite. Earlier log entries,
+raw results, status files, metadata and archives remain unchanged.
+
+Updated the plan's current-state banner, manifest and stage handoffs. Historical
+plans and pending-review statements are retained as history, superseded by closure.
+Closure record and skills evaluation: docs/architecture/refactor-closure.md.
+Separate proposed operational work: docs/architecture/chessism-v1-operational-handoff.md.
+The handoff covers GitHub integration, a separately authorized activation copy,
+summary rebuilding, account provisioning, deployment dependencies, backup/rollback
+and focused environment checks. None of those actions has been performed or
+authorized by this closure. Current Compose mounts/dependencies require explicit
+operational review; acceptance is not permission to start the whole Compose stack.
+
+Only documentation/tracking changed. No application changes, tests, service startup,
+database/volume/backup modifications, push, merge, deployment or cutover. The user's
+explicit closure restriction supersedes the architectural-refactor skill's routine
+test-running steps. One local documentation commit records closure. Stop here;
+there is no next architectural implementation or acceptance cycle.

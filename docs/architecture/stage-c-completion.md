@@ -1,5 +1,10 @@
 # Stage C — frontend state architecture
 
+Closure update, December 1, 2026: Stage C and both correctness corrections are
+formally accepted; documented limitations remain. [Project closure](refactor-closure.md).
+The following implementation handoff is historical; its pending-review/next-action
+statements are superseded and do not authorize further work.
+
 Implementation complete and verified; **independent acceptance pending**.
 The initial independent review requested two corrections. Both are now implemented
 and verified; see [the correction handoff](stage-c-corrections.md) for the current

@@ -1,9 +1,19 @@
 # Chessism V1 architectural refactoring
 
-**Current checkpoint — 2026-11-19:** Stage A is formally ACCEPTED. The Stage B
-cancellation correction is implemented and verified in `7783e54`, pending one
-short independent re-review. See `docs/architecture/stage-b-cancellation-correction.md`.
-Do not begin Stage C or D.
+**CLOSED — 2026-12-01.** Stage A: Accepted. Stage B: Accepted. Stage C: Accepted.
+Stage D and the Chessism V1 architectural refactor: **Accepted with documented
+limitations** at `3486d94`. All nine original architectural findings are resolved;
+no blocking defect or architectural implementation task remains.
+
+Current authority: the user's documentation-only closure instruction following
+the final independent acceptance review. Record closure, reporting corrections and
+the operational plan in one local documentation commit. No tests, services, code
+changes or operational actions are authorized by this closure task.
+
+See [the closure record](docs/architecture/refactor-closure.md) and the separate
+[operational handoff](docs/architecture/chessism-v1-operational-handoff.md).
+All plans, pending-review statements and next actions below are historical records,
+superseded by this closure; they do not authorize resuming implementation.
 
 ## Historical Stage A execution plan
 

@@ -66,4 +66,6 @@ supplements that evidence; see [the completion handoff](stage-d-completion.md).
 
 D3 and the broader comparison are complete. The raw evidence is retained in
 `evidence/stage-d-completion-2026-12-01.tar.gz`; the disposable stack has been removed.
-Stage D still requires independent acceptance.
+Stage D was formally accepted with documented limitations at `3486d94` on December 1,
+2026. See [the closure record](refactor-closure.md); no further architectural
+verification cycle is pending.

@@ -1,7 +1,8 @@
 # Stage D PostgreSQL-only backup and restore
 
-Implementation checkpoint, December 1, 2026. Independent Stage D acceptance is
-still required. All verification uses disposable synthetic databases and archives.
+Accepted with documented limitations at `3486d94`, December 1, 2026.
+See [the closure record](refactor-closure.md). All recorded verification used
+disposable synthetic databases and archives.
 No existing recovery backup, historical import volume, Neo4j data or live database
 was opened or modified.
 
@@ -82,4 +83,6 @@ summary rebuild, cloud access or deployment is claimed.
 The broader comparison and frontend production build are complete. See
 [the completion handoff](stage-d-completion.md) for the exact baseline debt and
 `evidence/stage-d-completion-2026-12-01.tar.gz` for the retained logs and reports.
-Next: independent acceptance review. Do not repeat the historical import.
+Architectural acceptance is complete. Future operational work is described in the
+[separate handoff](chessism-v1-operational-handoff.md) and requires authorization.
+Do not repeat the historical import.
