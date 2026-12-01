@@ -8,8 +8,8 @@ export const fetchBackupVolume = ({ signal } = {}) => (
   getJson('/backups/database/volume', { signal })
 )
 
-export const queueDatabaseBackup = () => (
-  requestJson('/backups/database', { method: 'POST' })
+export const queueDatabaseBackup = (scope = 'postgresql') => (
+  requestJson(`/backups/database?scope=${encodeURIComponent(scope)}`, { method: 'POST' })
 )
 
 export const queueDatabaseRestoreTest = () => (

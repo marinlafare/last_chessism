@@ -348,17 +348,18 @@ def _validate_probe(probe: dict[str, Any]) -> None:
     database_summary = probe.get("database_summary") or {}
     pipeline_summary = probe.get("pipeline_summary") or {}
     scored_summary = probe.get("scored_summary") or {}
-    if int(database_summary.get("games") or 0) <= 0:
-        raise RuntimeError("The restored database summary contains no games.")
-    if int(database_summary.get("positions") or 0) <= 0:
-        raise RuntimeError("The restored database summary contains no positions.")
+    # Empty and unprocessed corpora are valid. These are saved projections,
+    # not a requirement to rebuild every summary before taking a backup.
+    for summary, required in ((database_summary, ('games', 'positions')),
+                              (pipeline_summary, ('parsed_games', 'fen_extracted_games', 'tablebase_marked_games')),
+                              (scored_summary, ('total_positions',))):
+        if any(type(summary.get(key)) is not int or summary[key] < 0 for key in required):
+            raise RuntimeError("The restored summary has missing or negative counts.")
     parsed = int(pipeline_summary.get("parsed_games") or 0)
     extracted = int(pipeline_summary.get("fen_extracted_games") or 0)
     tablebase = int(pipeline_summary.get("tablebase_marked_games") or 0)
-    if parsed <= 0 or extracted > parsed or tablebase > extracted:
+    if extracted > parsed or tablebase > extracted:
         raise RuntimeError("The restored ingestion summary violates its coverage invariants.")
-    if int(scored_summary.get("total_positions") or 0) <= 0:
-        raise RuntimeError("The restored scored-position summary is empty.")
 
 
 def _postgres_start_options(socket_dir: Path) -> str:
@@ -758,7 +759,7 @@ async def _run_database_restore_test_job(
         completed_at = _iso_now()
         detail = f"Restored and validated backup {backup_id}; temporary data was removed."
         if validation["neo4j"]["status"] == "not_included":
-            detail += " Legacy PostgreSQL-only backup; Neo4j is not included."
+            detail += " PostgreSQL-only backup; Neo4j is not included."
         else:
             detail += " PostgreSQL and Neo4j both passed."
         _catalog_with_restore_result(

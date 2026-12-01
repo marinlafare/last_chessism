@@ -2,6 +2,7 @@
 
 import asyncio
 import uuid
+from contextlib import AsyncExitStack
 from sqlalchemy import text
 from typing import Any
 
@@ -11,20 +12,23 @@ from chessism_api.operations.matrix_backups import backup_completed_matrices
 from chessism_api.operations.matrix_constructor.storage import matrix_catalog_lock
 from chessism_api.operations.matrix_constructor.definition_backups import definition_backup_manifest
 from chessism_api.operations.research_algorithms.backups import algorithm_backup_manifest
+from chessism_api.operations.backup_scope import BackupScope, components
 
 
-async def run_database_backup_job(ctx: dict[str, Any], **_kwargs: Any) -> dict[str, Any]:
+async def run_database_backup_job(ctx: dict[str, Any], *, scope: BackupScope = 'postgresql', **_kwargs: Any) -> dict[str, Any]:
     # Hold through both the file copy and pg_dump's exported snapshot. Only
     # recipe changes/legacy publication wait; Stockfish/ingestion continue.
+    components(scope)
     ctx = {**ctx, "job_id": str(ctx.get("job_id") or uuid.uuid4())}
     await ensure_backup_reservation(ctx.get("redis"), ctx["job_id"])
     try:
         from chessism_api.operations.database_snapshot import run_snapshot_backup
-        from chessism_api.database.neo4j.sync_backup import publication_barrier
-        async with publication_barrier() as release_graph:
-            ctx['graph_backup_release'] = release_graph
+        async with AsyncExitStack() as stack:
+            if scope == 'combined':
+                from chessism_api.database.neo4j.sync_backup import publication_barrier
+                ctx['graph_backup_release'] = await stack.enter_async_context(publication_barrier())
             async with matrix_catalog_lock(repeatable_read=True) as session:
-                return await run_snapshot_backup(ctx, session)
+                return await run_snapshot_backup(ctx, session, scope=scope)
     finally:
         await release_backup(ctx.get("redis"), ctx["job_id"])
 

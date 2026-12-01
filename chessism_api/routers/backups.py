@@ -24,6 +24,7 @@ from chessism_api.operations.database_restore_tests import (
     mark_restore_test_queue_failed,
 )
 from chessism_api.redis_client import get_redis_pool
+from chessism_api.operations.backup_scope import BackupScope
 
 
 router = APIRouter()
@@ -52,8 +53,9 @@ async def api_backup_volume() -> dict:
 @router.post("/database")
 async def api_create_database_backup(
     redis: ArqRedis = Depends(get_redis_pool),
+    scope: BackupScope = 'postgresql',
 ) -> JSONResponse:
-    """Queue one manually requested full or incremental database backup."""
+    """Queue a PostgreSQL snapshot; graph inclusion requires explicit combined scope."""
     try:
         # Keep the HTTP request fast. The worker performs the exact recursive
         # quota measurement immediately before it starts writing.
@@ -74,6 +76,7 @@ async def api_create_database_backup(
     try:
         job = await redis.enqueue_job(
             "run_database_backup_job",
+            scope=scope,
             _job_id=job_id,
             _queue_name="backup_queue",
         )
@@ -88,6 +91,7 @@ async def api_create_database_backup(
         content={
             "message": "Database backup queued.",
             "job_id": job_id,
+            "scope": scope,
             "storage_location": database_backup_overview()["storage"]["database_location"],
         },
     )

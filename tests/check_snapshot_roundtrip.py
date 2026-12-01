@@ -100,7 +100,7 @@ async def main():
             stack.enter_context(patch.object(s, "snapshot_metadata", side_effect=metadata))
             async with AsyncSession(engine) as session, session.begin():
                 await session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"))
-                result = await s.run_snapshot_backup({"job_id": "isolated-snapshot-test", "redis": None}, session)
+                result = await s.run_snapshot_backup({"job_id": "isolated-snapshot-test", "redis": None}, session, scope='combined')
             manifest = b._read_json(Path(result["manifest"]), {})
             assert s.snapshot_path(result["backup_id"]).stat().st_size < 100_000, "Fixture should compress strongly"
             async def progress(detail):

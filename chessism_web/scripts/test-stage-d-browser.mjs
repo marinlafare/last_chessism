@@ -91,6 +91,29 @@ try {
   await click('.admin-auth-submit')
   await wait('Actual login completed', "document.querySelector('.admin-online-status')?.textContent.includes('Alice')")
 
+  if (process.argv.includes('--backup-scope')) {
+    // Never touch a backup volume: only verify the mounted page's explicit choice.
+    await evaluate(`window.stageDBackupRequests=[];window.stageDBackupFetch=window.fetch;
+      window.fetch=(input,options={})=>{
+        const url=new URL(input,location.href), route=url.pathname.replace(/^\\/api/,'');
+        const reply=(value,status=200)=>Promise.resolve(new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}}));
+        if(route==='/backups/database' && options.method==='POST'){
+          window.stageDBackupRequests.push(url.searchParams.get('scope'));
+          return reply({detail:'Synthetic admission refusal: no backup operation started'},503);
+        }
+        if(route==='/backups/database') return reply({storage:{available:true},status:{status:'idle'},restore_test:{status:'not_tested'},backups:[],policy:{}});
+        if(route==='/backups/database/volume') return reply({available:true,allocations:[],total_bytes:100,free_bytes:100});
+        if(route==='/analysis/backups') return reply({backups:[]});
+        return window.stageDBackupFetch(input,options);
+      }`)
+    await navigate('/backups')
+    await wait('PostgreSQL is the explicit default backup scope', "document.querySelector('[aria-label=\"Backup scope\"]')?.value==='postgresql' && !document.querySelector('[data-style-id=\"backup.run\"]')?.disabled")
+    await click('[data-style-id="backup.run"]')
+    await wait('PostgreSQL scope sent and admission error shown', "window.stageDBackupRequests[0]==='postgresql' && document.body.innerText.includes('Synthetic admission refusal') && !document.querySelector('[data-style-id=\"backup.run\"]').disabled")
+    await input('[aria-label="Backup scope"]', 'combined')
+    await click('[data-style-id="backup.run"]')
+    await wait('Combined backup requires explicit selection', "JSON.stringify(window.stageDBackupRequests)===JSON.stringify(['postgresql','combined']) && !document.querySelector('[data-style-id=\"backup.run\"]').disabled")
+  } else {
   archiveMode({ delay_seconds: 1 })
   await navigate('/main_characters'); await selectRapid()
   await evaluate('window.stageDPollFailures=1')
@@ -135,6 +158,7 @@ try {
   await input('[data-style-id="local.games.cool-off.input"]', '0')
   await click('[data-style-id="local.games.submit"]')
   await wait('Actual frozen-plan analysis completes in UI', "document.querySelector('.local-game-selection .job-result > span')?.textContent==='complete'", 45)
+  }
   const errors = JSON.parse(await evaluate('JSON.stringify(window.stageDErrors)'))
   if (errors.length) throw new Error('Browser runtime errors: '+JSON.stringify(errors))
   console.log(JSON.stringify({ checks, runtimeErrors: errors, cloud: 'controlled unavailable; no GCP calls' }, null, 2))

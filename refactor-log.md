@@ -2870,3 +2870,17 @@ D3 red gate: eight new tests produce one failure/four errors, reproducing graph
 coupling and empty/partial restore rejection. Baseline application source unchanged
 for this red run. Implement explicit scope and preserve older graph recovery points.
 No historical volume, backup, existing service or production data accessed.
+
+### 2026-12-01 — Resume verified; D3 backup correction passes focused gates
+Repository/branch/HEAD match 35eb296; only authorized backup changes remain. Docker
+was unavailable; user started it. All prior disposable containers are stopped.
+All backup application files and frontend page/API adapter match tested snapshots.
+57 distinct focused unit checks and four real PG15 methods pass; six browser
+checkpoints pass without sending real backup requests. See stage-d-backup.md for
+red evidence, full/empty/partial restore checks and retained fixture failures.
+Explicit scope removes graph dependency only for PostgreSQL mode. New format 5
+records components; legacy recovery contracts remain valid. Empty projections are
+valid, missing/negative/inconsistent coverage is not. Restore guards reject existing
+databases and wrong sockets. Retention preserves older graph recovery points.
+No canonical schema, scores, ingestion/analysis or accepted A/B/C behavior changed.
+Next: one broader baseline comparison/build and final handoff; no formal acceptance.

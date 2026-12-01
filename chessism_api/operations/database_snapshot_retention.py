@@ -7,6 +7,7 @@ import shutil
 from sqlalchemy import text
 
 from .database_snapshot import STORAGE_MODE, snapshot_path
+from .backup_scope import manifest_components
 
 LEGACY_ID = re.compile(r"^[0-9]{8}-[0-9]{6}F(?:_[0-9]{8}-[0-9]{6}[ID])?$")
 
@@ -46,7 +47,7 @@ async def retire_superseded(backup_id: str, *, archive_mode: str) -> dict:
             or newest.get("archive_sha256") != manifest.get("archive_sha256")):
         raise RuntimeError("Verified replacement archive failed its cleanup integrity check")
     from chessism_api.database.neo4j.backup import archive_directory, archive_files, verify_archives
-    if manifest.get("neo4j") or int(manifest.get("backup_format_version", 0)) >= 4:
+    if 'neo4j' in manifest_components(manifest):
         if (manifest.get("restore_test_validation", {}).get("neo4j", {}).get("status") != "success"
                 or newest.get("neo4j") != manifest.get("neo4j")):
             raise RuntimeError("Cleanup requires a successfully restored Neo4j companion")
@@ -67,9 +68,9 @@ async def retire_superseded(backup_id: str, *, archive_mode: str) -> dict:
     for row in rows[1:]:
         key = str(row.get("backup_id") or "")
         if row.get("storage_mode") == STORAGE_MODE:
-            if row.get("neo4j"):
+            if 'neo4j' in manifest_components(row):
                 if not manifest.get("neo4j"):
-                    raise RuntimeError("A PostgreSQL-only backup cannot replace a Neo4j recovery point")
+                    continue  # A smaller recovery scope never retires graph recovery data.
                 files.extend(archive_files(b.DATABASE_BACKUP_ROOT, key))
                 graph_directories.append(archive_directory(b.DATABASE_BACKUP_ROOT, key))
             files.append(snapshot_path(key))

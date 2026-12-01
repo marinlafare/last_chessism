@@ -9021,17 +9021,27 @@
           "read_export_methods_passed": 2,
           "packaging_smoke": "passed",
           "detail": "docs/architecture/stage-d-integration.md"
-        }
+        },
+        "commit": "35eb296"
       },
       {
         "id": "D3-backup",
         "name": "Explicit PostgreSQL-only snapshot and empty/partial restore",
-        "status": "in_progress"
+        "status": "completed",
+        "verification": {
+          "focused_distinct_unit_checks": 57,
+          "postgresql_methods": 4,
+          "browser_checkpoints": 6,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "detail": "docs/architecture/stage-d-backup.md"
+        }
       },
       {
         "id": "D3-final",
         "name": "One broader comparison and independent acceptance handoff",
-        "status": "pending"
+        "status": "in_progress"
       }
     ],
     "focused_baseline": {

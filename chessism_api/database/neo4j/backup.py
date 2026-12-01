@@ -87,11 +87,13 @@ async def request(operation: str, backup_id: str, *, metadata=None, progress=Non
 
 
 async def test_companion(manifest: dict, progress) -> dict:
+    from chessism_api.operations.backup_scope import manifest_components
+    included = manifest_components(manifest)
     metadata = manifest.get("neo4j")
     if not metadata:
-        if int(manifest.get("backup_format_version", 0)) >= 4:
+        if 'neo4j' in included:
             raise RuntimeError("This backup is missing its required Neo4j archives")
-        return {"status": "not_included", "detail": "Legacy PostgreSQL-only backup; Neo4j was not backed up."}
+        return {"status": "not_included", "detail": "PostgreSQL-only backup; Neo4j was not included."}
     from chessism_api.operations import database_backups as b
     await asyncio.to_thread(verify_archives, b.DATABASE_BACKUP_ROOT, manifest["backup_id"], metadata)
     return await request("test", manifest["backup_id"], metadata=metadata, progress=progress)

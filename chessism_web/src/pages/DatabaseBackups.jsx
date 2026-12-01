@@ -55,6 +55,7 @@ export default function DatabaseBackups() {
   const [overview, setOverview] = useState(null)
   const [job, setJob] = useState(null)
   const [queueingAction, setQueueingAction] = useState('')
+  const [backupScope, setBackupScope] = useState('postgresql')
   const [error, setError] = useState('')
   const [statusClock, setStatusClock] = useState(() => Date.now())
   const audioContextRef = useRef(null)
@@ -162,7 +163,7 @@ export default function DatabaseBackups() {
     setQueueingAction('backup')
     setError('')
     try {
-      const payload = await queueDatabaseBackup()
+      const payload = await queueDatabaseBackup(backupScope)
       setJob({
         jobId: payload.job_id,
         kind: 'backup',
@@ -297,13 +298,21 @@ export default function DatabaseBackups() {
         <Header />
         <main className="database-backups-main">
           <section {...pageStyleTarget('backup.actions')} className="database-backups-hero database-backups-actions" aria-label="Database recovery actions">
+                <label>
+                  Include in backup
+                  <select aria-label="Backup scope" value={backupScope} disabled={active}
+                    onChange={event => setBackupScope(event.target.value)}>
+                    <option value="postgresql">PostgreSQL</option>
+                    <option value="combined">PostgreSQL and Neo4j</option>
+                  </select>
+                </label>
                 <button {...pageStyleTarget('backup.run')}
                   className="database-backup-action"
                   data-running={backupActive ? 'true' : undefined}
                   aria-busy={backupActive}
                   type="button"
                   disabled={active || !storage.available || storage.error || snapshotNeedsTest}
-                  title="Back up PostgreSQL and Neo4j. Neo4j pauses briefly for its offline snapshot."
+                  title={backupScope === 'combined' ? 'Back up PostgreSQL and Neo4j. Neo4j pauses briefly for its offline snapshot.' : 'Back up PostgreSQL without starting or pausing Neo4j.'}
                   onClick={startBackup}
                 >
                   Backup
@@ -316,7 +325,7 @@ export default function DatabaseBackups() {
                   disabled={active || !storage.available || Boolean(storage.error) || !latestBackup || latestBackupTested}
                   title={latestBackupTested ? 'The latest backup has already passed its restore test.'
                     : latestBackup?.neo4j ? 'Restore and verify PostgreSQL and Neo4j in isolated copies.'
-                      : 'Test this legacy PostgreSQL-only backup. Create a new backup to include Neo4j.'}
+                      : 'Restore and verify PostgreSQL in an isolated copy.'}
                   onClick={startRestoreTest}
                 >
                   Test backup

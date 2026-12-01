@@ -2,6 +2,7 @@
 import asyncio
 from pathlib import Path
 import os
+import asyncpg
 
 from .database_snapshot import run_progress_command, snapshot_path
 
@@ -9,6 +10,12 @@ from .database_snapshot import run_progress_command, snapshot_path
 async def prepare_cluster(backup, manifest, pgdata, progress):
     from . import database_restore_tests as r
     from . import database_backups as b
+    from .backup_scope import manifest_components
+    manifest_components(manifest)
+    if (pgdata.is_symlink() or r.RESTORE_TEST_ROOT.is_symlink()
+            or not pgdata.resolve().is_relative_to(r.RESTORE_TEST_ROOT.resolve())
+            or (pgdata.exists() and any(pgdata.iterdir()))):
+        raise RuntimeError('Snapshot initialization requires an empty disposable target')
     archive = snapshot_path(backup["backup_id"])
     if manifest.get("format") != "chessism-pg-dump-custom" or manifest.get("archive_file") != archive.name:
         raise RuntimeError("Missing or inconsistent compressed snapshot manifest")
@@ -39,6 +46,19 @@ async def restore_archive(backup_id, socket_dir, pgdata, progress):
         raise RuntimeError("Restore target is outside the disposable workspace")
     if not (socket_dir / ".s.PGSQL.55432").exists():
         raise RuntimeError("The private restore PostgreSQL socket is missing")
+    # Check the actual server before creating roles or restoring anything.
+    # pg_restore --create alone can otherwise reach an already existing DB.
+    connection = await asyncpg.connect(host=str(socket_dir), port=55432,
+        user=r.RESTORE_USER, database='postgres',
+        server_settings={'default_transaction_read_only': 'on'})
+    try:
+        directory = await connection.fetchval("SHOW data_directory")
+        if Path(directory).resolve() != pgdata.resolve():
+            raise RuntimeError('Private restore socket belongs to a different cluster')
+        if await connection.fetchval('SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname=$1)', r.RESTORE_DATABASE):
+            raise RuntimeError('Refusing to overwrite an existing restore database')
+    finally:
+        await connection.close()
     env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
     env["PGOPTIONS"] = "-c maintenance_work_mem=256MB -c statement_timeout=0"
     manifest = b._read_json(b.MANIFEST_DIRECTORY / f'{backup_id}.json', {})

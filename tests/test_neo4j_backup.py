@@ -115,8 +115,11 @@ class GraphRetentionTests(unittest.IsolatedAsyncioTestCase):
         new = self.write_snapshot()
         old = self.companion(self.write_snapshot("snapshot-20261012T030000-abcdef123456"))
         b._write_catalog([new, old], updated_at="now")
-        with self.assertRaisesRegex(RuntimeError, "cannot replace"):
-            await r.retire_superseded(self.backup_id, archive_mode="off")
+        result = await r.retire_superseded(self.backup_id, archive_mode="off")
+        self.assertEqual(result['removed_backup_ids'], [])
+        self.assertTrue(r.snapshot_path(old['backup_id']).exists())
+        graph.verify_archives(b.DATABASE_BACKUP_ROOT, old['backup_id'], old['neo4j'])
+        self.assertEqual(b._read_json(b.BACKUP_CATALOG_PATH, {})['backups'], [new, old])
 
 
 class ControllerSafetyTests(unittest.TestCase):
