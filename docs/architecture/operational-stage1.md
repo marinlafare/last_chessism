@@ -1,0 +1,147 @@
+# Operational Stage 1 — preparation in progress
+
+Authorized December 1, 2026 (America/Mexico_City), from clean closure commit
+`71daca4` on `refactor/p1-analysis-failure-propagation`. Architectural acceptance
+remains closed. This operational work does not authorize application activation,
+account activation, public exposure, GitHub integration, cloud/graph operations,
+historical reimport, or changes to existing services/data.
+
+## Configuration and packaging
+
+`compose.operational.yml` is an independent configuration, not an override of the
+old stack. Project `chessism-v1-local`; internal project-scoped network; no fixed
+container names, published ports, cloud credentials, Docker socket, graph services,
+API, frontend or normal workers. PG15 and Redis7 use inspected image digests.
+Volumes are external and must be explicitly created after collision checks:
+`chessism_v1_operational_pg`, `chessism_v1_operational_redis`.
+
+Redis uses AOF with `appendfsync everysec`, without legacy data. Automatic service
+restart is disabled during preparation. PostgreSQL refuses startup until both the
+verified-copy and explicit role/HBA-provisioning markers exist. The copied cluster
+is now explicitly configured; POSTGRES_* initialization was not relied upon.
+
+The backup-worker Dockerfile adds the missing `stockfish_core` package. Its offline
+smoke service imports the actual worker with no network or database mounts and
+checks the PostgreSQL-only component contract. It has no Neo4j dependency. No
+historical backup/restore is authorized in this stage.
+
+## Verified cold-copy prerequisites
+
+Read-only helper inspection found no source attachments before inspection:
+
+- Source: `chessism_stage_d_target_20261120_retry`, owner marker
+  `chessism-stage-d-target-20261120-retry`, PostgreSQL 15.
+- System identifier: `7710337909391618064`; state `shut down`; no postmaster PID,
+  external tablespaces or filesystem links.
+- Control SHA256: `7565c98630ae485c8555e2a325af3a05d1093b709ee9e989b296e1a670ca16b3`.
+- Full cluster filesystem size: 94,861,012,070 bytes (88.3 GiB), including
+  16,928,210,944 bytes of WAL. The earlier 77.9 GB figure is database size.
+- Docker filesystem: Btrfs, approximately 232.5 GB available at inspection.
+  Budget conservatively for the full copy, 32 GiB growth, 8 GiB builds and an
+  80 GiB free-space floor; recheck at launch and throughout preparation.
+
+`scripts/operational_stage1_prepare.py` runs the image build and offline import
+smoke before creating one new candidate volume. `scripts/operational_stage1_copy.py`
+uses an explicit reflink copy and verifies every regular file against its source
+SHA256, plus file inventory/metadata and source control identity. Source mounting
+is read-only and network is disabled. Verification does not start PostgreSQL.
+An existing or interrupted target is retained and never implicitly overwritten.
+No clone is launched if the source is attached or the capacity floor cannot hold.
+
+First attempt evidence and monitor:
+`.local-migrations/operational-stage1-20261201/`. Each command records its real
+exit status. The monitor clears the same terminal screen every 120 seconds and
+sounds on completion/failure. This attempt stops after the image and cold copy;
+its completion is **not** Stage 1 completion.
+
+The first attempt built the corrected image successfully in 23.6 seconds. Its
+smoke launcher then failed before Python startup because an unquoted YAML tmpfs
+entry was parsed into three mounts. Quoting the entry corrected the launcher;
+the actual offline worker import subsequently passed. No candidate volume had
+been created. Original failed-attempt evidence is retained unchanged.
+
+The copy attempt at `.local-migrations/operational-stage1-20261201-copy/` reuses
+the exact successfully built image
+`sha256:de8cb01ecfc6059d896ff1866ebbb2a886d7fa87920607b52158371789d1d5dc`;
+it does not rebuild dependencies. Its offline smoke and copy have independent
+command exits and logs. Six synthetic filesystem guard checks pass, including
+existing-target refusal, source read-only enforcement, external-link refusal,
+capacity refusal and rejection of equal-size data corruption before publication
+of the verified marker. Compose isolation, syntax and whitespace checks pass.
+
+Existing telemetry, cloud-billing, Neo4j-backup helper and restarting legacy
+Stockfish-summary worker remain untouched. Ports 7474/7687 are occupied and are
+not needed by this candidate. All three frozen import volumes, original db_data,
+Redis/Neo4j state and verified historical recovery checkpoint remain protected.
+
+## Copy and database configuration completed
+
+The copy attempt exited 0 after approximately 11 minutes. All 3,054 files and
+94,861,012,070 bytes matched; the source remained read-only and was detached.
+Copy-manifest SHA256:
+`3a7b83e1d126bcbca25f277b7b2eced3674dae54c00e7365c8d0a5a24428cebb`.
+The Btrfs clone retains independent file writes without duplicating all source
+blocks immediately. Capacity checks continue to allow for subsequent COW growth.
+
+`scripts/operational_stage1_configure.py` used a network-disabled PostgreSQL
+bootstrap, with a container-private Unix socket. It created the non-superuser
+`chessism_candidate` preparation role and a fresh password in ignored
+`.local-secrets/operational-stage1/password` (0600, parent 0700). No credential is
+committed or printed. Raw FEN INSERT/UPDATE/DELETE/TRUNCATE and account UPDATE are
+not granted. Only required projections/queues are writable; narrow UPDATE-column
+grants permit existing game-row/control-row locks. The `manual` control column is
+not writable by this role. Local maintenance requires postgres OS peer identity;
+candidate network connections require SCRAM. Other host logins are rejected.
+
+The private bootstrap exited 0 and was removed. Only `chessism-v1-local-pg-1` and
+`chessism-v1-local-redis-1` are running on `chessism-v1-local_candidate`, which is
+internal. Neither publishes a port. Redis uses the newly created, labeled
+`chessism_v1_operational_redis` volume; AOF/everysec verified and DBSIZE is zero.
+Database: PostgreSQL 15.18, schema 17, expected database/system identity, recorded
+and actual collation both 2.41. Imported active-account count remains zero.
+Evidence: `.local-migrations/operational-stage1-20261201-configure/`.
+
+The restricted-role probe passed in under one second: historical game 6870776
+has 57 scored positions, coverage and both player-side engine summaries published.
+The raw FEN sample was unchanged; PostgreSQL rejected a no-row score UPDATE with
+insufficient privilege. Evidence: `.local-migrations/operational-stage1-20261201-probe/`.
+This exercises the actual existing refresh code; no Stockfish/ARQ/API job started.
+
+## Required summary preparation — next monitored operation
+
+`scripts/operational_stage1_summaries.py` analyzes source relations, walks source
+game IDs in batches of 500, refreshes coverage before engine summaries in each
+batch, and acknowledges only the captured recovery-queue revisions. The keyset
+cursor avoids repeatedly sorting the entire backlog. Each committed batch has a
+checkpoint; interrupted batches can safely repeat through the existing absolute
+refresh operations. Parameter-specific plans avoid reusing a full-corpus plan for
+a small batch. Application SQL and scoring formulas are unchanged.
+
+After game preparation, analyze the projections; refresh database/FEN/scored totals
+once, pipeline totals, mode/ranking projections and the scored-rating chart.
+Reconcile source/projection identities and counts, historical FEN aggregates,
+unchanged raw sample/provenance and representative historical reader functions.
+No HTTP application or general worker fleet is started. Optional CUDA, graph,
+complete histograms and metadata/homepage warming are deferred.
+
+Evidence and monitor: `.local-migrations/operational-stage1-20261201-rebuild/`.
+The monitor updates the same screen every 120 seconds with measured game throughput
+and phase ETA, and sounds on completion/failure. No whole-job time limit is imposed;
+database statement/lock safeguards remain in force. The 80 GiB free-space floor is
+checked between units. Last pre-rebuild free space was approximately 229.5 GB.
+
+After the operation: review actual exits and reconciliation, confirm frozen source
+detachment and existing-service preservation, record remaining storage and final
+local commits. Do not repeat the copy, importer, successful image build or accepted
+architectural suites. Stage 1 is not complete until that evidence review passes.
+
+## Narrow authentication prerequisite for later activation
+
+The gate cookie must carry verifiable authorization, not merely be nonempty.
+Use a server-validated random gate token with expiry, or a signed token with an
+explicit expiry and purpose; successful signup must consume/revoke the grant.
+Keep the change confined to gate issuance/validation and its signup/login callers.
+Regression cases: missing/arbitrary/tampered/expired/replayed grant rejected;
+correct gate code produces a usable grant; wrong code cannot issue one; normal
+login/logout and disabled-account rejection unchanged. Do not enable signup or
+public access until this is separately approved, implemented and verified.

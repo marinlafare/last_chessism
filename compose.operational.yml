@@ -1,0 +1,100 @@
+# Stage 1 only. No API, frontend, ARQ fleet, cloud or graph services.
+# docker compose --env-file /dev/null -f compose.operational.yml ...
+name: chessism-v1-local
+
+services:
+  pg:
+    image: postgres:15@sha256:74e110c41804365e3915fcc09d5e7a1eff50161aaa94d5da0e58e0cd75ae509c
+    pull_policy: never
+    entrypoint: [sh, -ec]
+    command:
+      - >-
+        test -f /var/lib/postgresql/data/.operational-copy-verified.json;
+        test -f /var/lib/postgresql/data/.operational-configured;
+        test "$$(cat /var/lib/postgresql/data/pgdata/PG_VERSION)" = 15;
+        exec docker-entrypoint.sh postgres
+        -c listen_addresses=*
+        -c port=5432
+        -c unix_socket_directories=/var/run/postgresql
+        -c max_connections=30
+        -c shared_buffers=1GB
+        -c work_mem=32MB
+        -c maintenance_work_mem=512MB
+        -c max_parallel_workers_per_gather=2
+        -c max_wal_size=4GB
+        -c min_wal_size=1GB
+        -c archive_mode=off
+        -c temp_file_limit=8GB
+        -c password_encryption=scram-sha-256
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - pg:/var/lib/postgresql/data
+    networks: [candidate]
+    shm_size: 1g
+    mem_limit: 8g
+    cpus: 4
+    restart: 'no'
+    stop_grace_period: 5m
+    healthcheck:
+      test: [CMD, pg_isready, -U, chessism_candidate, -d, chessism_canonical_stage_d_20261120_retry]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+    pull_policy: never
+    command: [redis-server, --save, '', --appendonly, 'yes', --appendfsync, everysec]
+    volumes:
+      - redis:/data
+    networks: [candidate]
+    mem_limit: 512m
+    cpus: 1
+    restart: 'no'
+    stop_grace_period: 1m
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backup-import-smoke:
+    profiles: [tools]
+    image: chessism-v1-local-backup:stage1-71daca4
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: postgres-backup/Dockerfile
+      target: backup-worker
+    network_mode: none
+    read_only: true
+    tmpfs: ['/tmp:rw,nosuid,size=64m']
+    environment:
+      DATABASE_URL: postgresql+asyncpg://unused:unused@invalid.invalid/unused
+      REDIS_HOST: invalid.invalid
+      QUEUE_NAME: backup_queue
+      PYTHONDONTWRITEBYTECODE: '1'
+      AUTH_COOKIE_NAME: stage1_unused
+      AUTH_GATE_COOKIE_NAME: stage1_unused_gate
+      AUTH_SESSION_TTL_DAYS: '1'
+      AUTH_GATE_TTL_MINUTES: '1'
+      AUTH_COOKIE_SECURE: 'true'
+      SUPERADMIN_GATE_CODE: stage1-import-only-no-server
+    entrypoint: [python, -B, -c]
+    command:
+      - "import worker; from stockfish_core.http_policy import ANALYSIS_JOB_SECONDS; from chessism_api.operations.backup_scope import components; assert components('postgresql') == ['postgresql']; assert worker.WorkerSettings.queue_name == 'backup_queue'; print('Backup worker imports passed; no service startup or connections.')"
+
+volumes:
+  pg:
+    external: true
+    name: chessism_v1_operational_pg
+  redis:
+    external: true
+    name: chessism_v1_operational_redis
+
+networks:
+  candidate:
+    internal: true
+    labels:
+      chessism.owner: operational-stage1

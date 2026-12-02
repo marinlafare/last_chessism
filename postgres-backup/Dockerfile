@@ -34,6 +34,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py constants.py worker.py ./
 COPY chessism_api/ ./chessism_api
+COPY stockfish-batch-worker/stockfish_core/ ./stockfish_core
 
 USER postgres
 CMD ["arq", "worker.WorkerSettings"]
