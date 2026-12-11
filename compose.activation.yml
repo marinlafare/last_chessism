@@ -141,6 +141,7 @@ services:
       RESTORE_TEST_DB_USER: stage_d_target_admin
       MATRIX_ARTIFACT_DIR: /candidate-artifacts/matrices
       PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: /app
     volumes:
       - ./scripts/operational_recovery.py:/recovery.py:ro
       - candidate_socket:/var/run/postgresql:ro

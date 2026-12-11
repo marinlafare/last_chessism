@@ -1,5 +1,9 @@
 # Controlled local activation — prepared, awaiting authorization
 
+Subsequent authorization and actual execution are recorded in
+[local-activation-run.md](local-activation-run.md). This document preserves the
+preparation checkpoint and the approved procedure.
+
 Prepared December 11, 2026, in `/home/jon/Desktop/workshop/last_chessism`, on
 `refactor/p1-analysis-failure-propagation`, starting at `0eae340` (after `e135ded`).
 This is operational preparation following the accepted architectural refactor and
