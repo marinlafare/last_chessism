@@ -9,6 +9,19 @@ Repository: `/home/jon/Desktop/workshop/last_chessism`, branch
 user supplied credentials. No push, merge, historical import, database replacement
 or rebuilding of the 2,339,286 historical player-side summaries occurred.
 
+Startup follow-up: normal `docker compose up` now selects this activated application.
+The root Compose file includes the existing operational/activation definitions;
+application services no longer require `--profile local-app`. The previous root
+file is preserved byte-for-byte as `compose.legacy.yml`. Recovery, provisioning
+and tools retain their separate profiles. No image, runtime setting, volume or
+database content changed for this startup correction.
+The actual default startup completed with exit 0, reused all ten container IDs and
+start times, and served HTTP 200 on both local ports. The old `.env` profile did
+not activate additional services. Legacy backup/restore and helper commands now
+explicitly select their preserved stack, retaining their original targets. No
+backup or restore was run; the restore confirmation safeguard still passes.
+See [the focused startup evidence](evidence/default-compose-2026-12-11.json).
+
 ## Recovery and account
 
 The PostgreSQL-only checkpoint
@@ -155,7 +168,7 @@ successful activation. Define the isolated Compose command in this repository:
 
 ```sh
 cd /home/jon/Desktop/workshop/last_chessism
-dc() { docker --host unix:///var/run/docker.sock compose --env-file /dev/null -f compose.operational.yml -f compose.activation.yml --profile local-app "$@"; }
+dc() { docker compose "$@"; }
 ```
 
 Fence admissions and request graceful application/worker cleanup:

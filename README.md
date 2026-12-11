@@ -1,12 +1,39 @@
 # Chessism API
 
+## Start the local application
+
+From this repository, run:
+
+```sh
+docker compose up
+```
+
+Open **http://127.0.0.1:6790/**. The API is **http://127.0.0.1:8004/**.
+The default project is `chessism-v1-local`; it reuses the activated PostgreSQL/Redis
+volumes and verified images. It does not start Neo4j or cloud services. Recovery,
+account provisioning and maintenance tools require explicit profiles.
+
+The first screen is a gate with a centered input. This command **copies** its code
+without printing it; paste it into that input with **Ctrl+V**:
+
+```sh
+wl-copy < .local-secrets/activation/gate-code
+```
+
+Then select Jonathan and use the password supplied during activation. See the
+[activation handoff](docs/architecture/local-activation-completed.md) for recovery,
+limits and safe shutdown. The old stack is preserved in `compose.legacy.yml` and
+is not the default startup configuration.
+
+## Historical stack reference
+
 **Chessism API** is a high-performance, asynchronous Python suite for downloading, processing, and analyzing chess data from Chess.com.
 
 It is built on a scalable, containerized architecture that leverages a FastAPI frontend, an ARQ task queue, and a dedicated analysis microservice for chess engine evaluation.
 
 ## Core Architecture
 
-This project is not a single application, but a collection of services managed by `docker-compose.yml`:
+The preserved legacy configuration in `compose.legacy.yml` describes these services:
 
 * **`chessism-api`**: The main FastAPI service that provides all REST API endpoints. It handles user requests and enqueues background jobs.
 * **`db`**: A PostgreSQL database that stores all data (players, games, FENs, etc.).
@@ -58,7 +85,7 @@ it never silently selects the newest dump.
 1. **Scalable, Asynchronous Architecture**: The use of FastAPI, ARQ, and Redis is a modern, high-performance design. It allows the API to be non-blocking, instantly accepting jobs and offloading all heavy work to background workers.
 2. **Robust FEN Pipeline (MapReduce)**: The final pipeline architecture (Map -> Reduce -> Parallel FEN Write -> Parallel Assoc Write) is excellent. It correctly parallelizes both CPU-bound and I/O-bound tasks and, by waiting for FEN insertion to finish, guarantees data integrity by preventing `ForeignKeyViolationError`.
 3. **Decoupled Analysis Service**: Isolating the engine in its own `stockfish-service` microservice is a very strong design choice. It keeps the main API and workers lightweight and allows the analysis service to be managed and scaled independently.
-4. **Analysis Worker Separation**: The `docker-compose.yml` and ARQ configuration isolate analysis work in a dedicated worker and queue, keeping the API responsive.
+4. **Analysis Worker Separation**: The Compose and ARQ configuration isolate analysis work in a dedicated worker and queue, keeping the API responsive.
 5. **Database Resiliency**: The database startup logic in `chessism_api/database/postgresql/engine.py` includes a retry-loop, which makes the worker services resilient to database startup delays, preventing "connection refused" race conditions.
 
 ### Possible Areas of Upgrade

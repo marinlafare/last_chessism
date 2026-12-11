@@ -1,0 +1,99 @@
+{
+  "base_commit": "5dbcade466bada5f260836a0d5651289ac6671c9",
+  "configuration": {
+    "passed": true,
+    "compose_version": "5.6.1",
+    "default_services": [
+      "api",
+      "local-access",
+      "pg",
+      "redis",
+      "stockfish-service",
+      "web",
+      "worker-analysis",
+      "worker-fen",
+      "worker-games",
+      "worker-pipeline"
+    ],
+    "application_configs_unchanged_except_removing_profile_gate": true,
+    "legacy_file_byte_identical": true,
+    "maintenance_profiles_still_required": true,
+    "legacy_dotenv_profile_did_not_activate_extra_services": true
+  },
+  "startup": {
+    "passed": true,
+    "actual_default_startup_exit": 0,
+    "service_count": 10,
+    "all_container_ids_and_start_times_preserved": true,
+    "new_database_or_import_created": false,
+    "loopback_frontend_and_api_http": 200,
+    "services": {
+      "api": {
+        "id": "a19c2ae161eda11a1e349fad4fb13973316778001416bb144990a185b97de3f7",
+        "status": "running",
+        "health": "healthy"
+      },
+      "local-access": {
+        "id": "fa7bdcbefc3c5ee0cf232ada9561945a96d9cfcbbe4881584b04bfd21b5f4555",
+        "status": "running",
+        "health": null
+      },
+      "pg": {
+        "id": "92fe5dfebeeb69c5ec5b767266148e0d00f17e890336363bfed44dd7d7b68ee7",
+        "status": "running",
+        "health": "healthy"
+      },
+      "redis": {
+        "id": "c58653e6ceaf5c460c1e584d6f16d2de18c408161f7dc2daa5d9a18486b0f5f1",
+        "status": "running",
+        "health": "healthy"
+      },
+      "stockfish-service": {
+        "id": "e28d0407376632e8928feb0f2556a0d24c011f581456beb954600a56434eb49c",
+        "status": "running",
+        "health": null
+      },
+      "web": {
+        "id": "5eeb1dbcca4eb5a9eaad4ac55aff2a4958b3da08ca6bf8619c772e2b44e41b53",
+        "status": "running",
+        "health": null
+      },
+      "worker-analysis": {
+        "id": "300a1306673258fb330a2bcd61042ae7bfd474b1d65636f5d4fc163159dbb1b8",
+        "status": "running",
+        "health": null
+      },
+      "worker-fen": {
+        "id": "7c574e07cf593dfe47ac910a0510926d8c5e2cf1d8d31cb1d170f9a7a99887b1",
+        "status": "running",
+        "health": null
+      },
+      "worker-games": {
+        "id": "3c1595d4fd24ec7525603011fe755a16da5fb7bd6cd67ed22c5fa04cf9ca661f",
+        "status": "running",
+        "health": null
+      },
+      "worker-pipeline": {
+        "id": "2f81dd78dcf7059157bcedf3a34d1830cd42fd960f5e20f91659cb9181c7f7d0",
+        "status": "running",
+        "health": null
+      }
+    }
+  },
+  "safeguards": {
+    "shell_syntax": "passed",
+    "legacy_helper_python_syntax": "passed",
+    "restore_without_confirmation_refused_before_docker": true,
+    "restore_executed": false
+  },
+  "legacy_compose_sha256": "7eefc33c55aaccf93e88567de8b2eb6f549101684a6974372fdaf66ef0d68621",
+  "configuration_evidence_sha256": {
+    "baseline-config.json": "7573aa08cd2983eb2e2556ae9aba7719651ebea03ef66c540c3ddfad0b3276a3",
+    "default-config.json": "f29c68f69979fe6ffad004f2fcde1c61b741254d9f073cd3085f81075b0e3284",
+    "default-up-dry-run.log": "3bb283a0241027fb497bba0a49418715cf80312b297d23f07f0ca698c149b9e0",
+    "default-up.log": "ccfebb2b1f04626ecaa9298c7d3af09fd09095051dd8c6dedc35ce263678eb93"
+  },
+  "broad_test_suites_run": false,
+  "database_backup_or_restore_run": false,
+  "changes": "Default root Compose includes the approved operational and activation models. Removed only the app profile gate. Legacy CLI tools explicitly retain their prior stack."
+}

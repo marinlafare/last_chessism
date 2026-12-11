@@ -377,7 +377,7 @@ async def test_api_run_analysis_job_with_perf(
     try:
         import subprocess
         out = subprocess.check_output(
-            "docker compose ps -q stockfish-service | wc -l",
+            "docker compose -f compose.legacy.yml ps -q stockfish-service | wc -l",
             shell=True,
             text=True,
         ).strip()
@@ -387,7 +387,7 @@ async def test_api_run_analysis_job_with_perf(
     try:
         import subprocess
         out = subprocess.check_output(
-            "docker compose exec -T worker-analysis printenv ANALYSIS_CONCURRENCY",
+            "docker compose -f compose.legacy.yml exec -T worker-analysis printenv ANALYSIS_CONCURRENCY",
             shell=True,
             text=True,
         ).strip()
@@ -404,7 +404,7 @@ async def test_api_run_analysis_job_with_perf(
         "docker stats --no-stream --format '"
         "{{.Name}} cpu={{.CPUPerc}} mem={{.MemUsage}} mem%={{.MemPerc}} "
         "net={{.NetIO}} block={{.BlockIO}} pids={{.PIDs}}' "
-        "$(docker compose ps -q worker-analysis stockfish-service db) | sort"
+        "$(docker compose -f compose.legacy.yml ps -q worker-analysis stockfish-service db) | sort"
     )
     perf_cmd = (
         "while true; do "

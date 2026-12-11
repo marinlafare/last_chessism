@@ -1,5 +1,5 @@
 # Explicit one-shot research task. Does not start/restart API, workers or GPU.
-# docker compose -f docker-compose.yml -f dev_tools/compose.salience-comparison.yml run --no-deps salience-comparison
+# Legacy stack only: docker compose -f compose.legacy.yml -f dev_tools/compose.salience-comparison.yml run --no-deps salience-comparison
 services:
   salience-comparison:
     image: chessism-api:salience-comparison-20261029

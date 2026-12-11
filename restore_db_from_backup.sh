@@ -32,7 +32,7 @@ if [ ! -f "$BACKUP_FILE" ]; then
   exit 1
 fi
 
-RUNNING_SERVICES="$(docker compose ps --services --status running)"
+RUNNING_SERVICES="$(docker compose -f compose.legacy.yml ps --services --status running)"
 while IFS= read -r service; do
   case "$service" in
     "$DB_SERVICE"|redis|"") ;;
@@ -40,7 +40,7 @@ while IFS= read -r service; do
   esac
 done <<< "$RUNNING_SERVICES"
 
-if ! docker compose ps -q "$DB_SERVICE" | grep -q .; then
+if ! docker compose -f compose.legacy.yml ps -q "$DB_SERVICE" | grep -q .; then
   echo "Error: docker compose service '$DB_SERVICE' is not running."
   exit 1
 fi
@@ -48,7 +48,7 @@ fi
 echo "Restoring '$DB_NAME' from: $BACKUP_FILE"
 echo "This will drop and recreate objects inside the target database."
 
-docker compose exec -T "$DB_SERVICE" \
+docker compose -f compose.legacy.yml exec -T "$DB_SERVICE" \
   pg_restore \
   -U "$DB_USER" \
   -d "$DB_NAME" \

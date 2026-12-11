@@ -1,10 +1,10 @@
 # Explicit one-run recovery; never restart the occupied pipeline-worker.
-# INGESTION_ASSIST_RUN_ID=<uuid> docker compose -f docker-compose.yml \
+# Legacy stack only. INGESTION_ASSIST_RUN_ID=<uuid> docker compose -f compose.legacy.yml \
 #   -f dev_tools/compose.ingestion-assist.yml up -d --no-deps ingestion-assist
 services:
   ingestion-assist:
     extends:
-      file: ./docker-compose.yml
+      file: ./compose.legacy.yml
       service: pipeline-worker
     image: chessism-api:runtime
     container_name: chessism-ingestion-assist

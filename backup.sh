@@ -24,7 +24,7 @@ TOC_PATH="$OUTPUT_DIR/${DB_NAME}-${TIMESTAMP}.toc"
 echo "Starting backup of database '$DB_NAME' from docker compose service '$DB_SERVICE'."
 echo "Writing custom-format dump to: $DUMP_PATH"
 
-docker compose exec -T "$DB_SERVICE" \
+docker compose -f compose.legacy.yml exec -T "$DB_SERVICE" \
   pg_dump \
   -U "$DB_USER" \
   -d "$DB_NAME" \
@@ -36,7 +36,7 @@ docker compose exec -T "$DB_SERVICE" \
   2> "$LOG_PATH"
 
 sha256sum "$DUMP_PATH" > "$SHA_PATH"
-docker compose exec -T "$DB_SERVICE" pg_restore --list < "$DUMP_PATH" > "$TOC_PATH"
+docker compose -f compose.legacy.yml exec -T "$DB_SERVICE" pg_restore --list < "$DUMP_PATH" > "$TOC_PATH"
 
 echo ""
 echo "Backup complete."

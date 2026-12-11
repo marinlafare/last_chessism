@@ -1,10 +1,9 @@
-# Preparation only: combine with compose.operational.yml after activation approval.
-# docker compose --env-file /dev/null -f compose.operational.yml -f compose.activation.yml ...
+# Activated local application; included by docker-compose.yml for normal startup.
+# Recovery and account provisioning remain explicit opt-in profiles.
 x-runtime: &runtime
   image: chessism-v1-local-api:activation-20261211-controls
   pull_policy: never
   build: {context: ., dockerfile: docker/operational/api.Dockerfile}
-  profiles: [local-app]
   entrypoint: [python, -B, /runtime-entrypoint.py]
   volumes:
     - ./docker/operational/runtime-entrypoint.py:/runtime-entrypoint.py:ro
@@ -65,7 +64,6 @@ services:
     image: chessism-v1-local-web:activation-20261211
     pull_policy: never
     build: {context: ., dockerfile: docker/operational/web.Dockerfile}
-    profiles: [local-app]
     environment:
       VITE_API_BASE_URL: /api
       VITE_DEV_PROXY_TARGET: http://api:8000
@@ -82,7 +80,6 @@ services:
     # This fixed-target relay exposes loopback without giving API/DB/workers egress.
     image: chessism-v1-local-web:activation-20261211
     pull_policy: never
-    profiles: [local-app]
     entrypoint: [node, /local-access.mjs]
     user: node
     volumes:
@@ -104,7 +101,6 @@ services:
     image: chessism-v1-local-engine:activation-20261211
     pull_policy: never
     build: {context: ., dockerfile: stockfish-service/Dockerfile}
-    profiles: [local-app]
     environment:
       REDIS_HOST: redis
       STOCKFISH_ENGINE_COUNT: '2'

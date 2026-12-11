@@ -53,7 +53,7 @@ No assessment changes official scores or selects a winning algorithm.
 Build `dev_tools/Dockerfile.salience-comparison`, then run the dedicated service:
 
 ```sh
-docker compose -f docker-compose.yml -f dev_tools/compose.salience-comparison.yml run --no-deps salience-comparison
+docker compose -f compose.legacy.yml -f dev_tools/compose.salience-comparison.yml run --no-deps salience-comparison
 ```
 
 It is bounded to two CPUs and 3 GB RAM and starts no dependent services. The
