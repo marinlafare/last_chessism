@@ -5,6 +5,67 @@ Repository: `/home/jon/Desktop/workshop/last_chessism`; branch
 `refactor/p1-analysis-failure-propagation`; preparation checkpoint `16dc3ee`.
 Accepted checkpoint `3486d94` is an ancestor. The initial worktree was clean.
 
+## Current gate — recovery verified; user password required
+
+Recovery completed successfully on December 11 at 11:03:24 CST; the supervisor
+finished with exit 0 after 3,074.78 seconds (51 minutes 15 seconds). The actual
+recovery command also exited 0. The evidence was inspected after the user's
+completion notification; this is not a conclusion based only on monitor status.
+
+- Checkpoint: `snapshot-20261211T161252-166766dd3adf`.
+- Retained archive:
+  `/main-monitor-db-backups/chessism-v1-local/database/snapshots/snapshot-20261211T161252-166766dd3adf.dump`.
+- Size: 6,464,494,910 bytes. SHA256:
+  `864131dfc859b9df80af3b0b6390f2485b1cedbd220e92a97d4a7b2c31fae703`.
+- Compatible source/configuration and the 1,839,816,192-byte combined image archive:
+  `/main-monitor-db-backups/chessism-v1-local/activation-config/`; source `d2add82`.
+- Restore verification: PostgreSQL 15.18, canonical schema 17 and its catalog,
+  all 13 identifier sequences, valid FEN primary key, required relations,
+  algorithms/matrix metadata, matching saved projections/rankings and identical
+  eight-record raw evaluation/provenance witness. The live restored counts matched
+  1,224,601 games, 1,211,014 coverage rows and 2,339,286 player-side summaries;
+  both sampled player perspectives matched. The disposable restored cluster was
+  stopped and removed. No prior recovery point was retired.
+
+The restored database's smaller physical size (66,291,735,911 versus source
+78,406,557,031 bytes) is not a row-count comparison; the explicit count/sample and
+schema checks above passed. The source and restored witness JSON files are identical.
+Backup/catalog/manifest checksum and size records agree. Their verification already
+read the full archive; no redundant full backup/hash/restore was run during review.
+
+After recovery passed, the approved `chessism_api` and `chessism_worker` roles and
+grants were applied to the candidate. Each has a fresh independent machine password,
+without superuser, role/database creation, replication, bypass-RLS or membership
+privileges. Forbidden API account activation/creation and raw-FEN writes, and worker
+credential reads, are denied. Both actual password-authenticated runtime connections
+passed canonical validation using their real isolated configuration. These checks
+ran one-shot Python processes, not API servers or ARQ workers.
+
+Machine credentials are in the ignored, owner-only `.local-secrets/activation/`
+directory (0700; individual files 0600), not in source, commands or evidence logs.
+Jonathan remains disabled, with zero sessions. Only candidate PostgreSQL and Redis
+are running; application/engine/worker startup awaits user-supplied credentials.
+No other account was changed, and all three historical volumes remain detached.
+
+The authorization explicitly requires a fresh password supplied by the user.
+The next action is to run this locally, not paste a password into chat:
+
+```sh
+python3 /home/jon/Desktop/workshop/last_chessism/.local-migrations/activation-20261211/enter_credentials.py
+```
+
+It requires an interactive terminal, asks twice with hidden input and writes only
+an owner-readable temporary `account-password` file outside Git. It refuses existing
+files and unsafe directory permissions, does not activate an account and prints no
+credential. The file is to be deleted after provisioning and authentication smoke
+checks. Its noninteractive-input rejection was checked without creating a password.
+Resume after the user reports **credentials ready**; activation is not yet complete.
+
+Focused recovery/runtime records and operational helper sources are preserved in
+`evidence/activation-recovery-2026-12-11.tar.gz` with an internal SHA256 manifest
+and adjacent archive checksum. Original attempt logs remain under the operation
+directory below, including the two corrected launcher/metadata issues.
+
 ## Preflight completed; recovery must pass before activation
 
 Only candidate PostgreSQL and Redis have been started. No account, API, frontend,
