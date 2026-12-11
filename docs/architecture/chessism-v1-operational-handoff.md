@@ -1,9 +1,18 @@
 # Chessism V1 — proposed operational integration and activation
 
-December 1, 2026. **Plan only; no operational action is authorized or performed.**
+Original plan: December 1, 2026. **Later operational actions require their own
+authorization; this document alone authorizes none.**
 The architectural refactor is [closed and accepted](refactor-closure.md) at `3486d94`.
 The subsequent closure commit contains documentation only. The next project is
 environment integration and activation, not another architectural refactor.
+
+Update December 11: the separately authorized
+[Operational Stage 1](operational-stage1.md) has completed the packaging correction,
+one verified operational copy, isolated PostgreSQL/Redis configuration and required
+derived summaries. The candidate services are now cleanly stopped. The accepted
+architectural branch and closure were already pushed through `71daca4`; Stage 1's
+local commits have not been pushed. The plan below remains the activation checklist,
+with completed Stage 1 preparation reused rather than repeated.
 
 ## Preserved starting point
 
@@ -92,6 +101,8 @@ Readiness requires the named target/configuration, prepared summaries/accounts,
 verified recovery route and focused environment checks—not removal of unrelated
 baseline debt or production/GCP testing outside the approved operational scope.
 
-**First future action:** obtain approval for a bounded operational preparation phase
-that names the intended environment, GitHub destination, activation-copy budget and
-enabled services. No activation, push, merge or deployment begins from this handoff.
+**Next action:** review the completed Stage 1 record and obtain separate approval for
+the narrow authentication correction and controlled local application activation,
+including exact accounts/runtime permissions, services, tablebase policy and
+backup/rollback protection. Reuse the prepared candidate and summaries. No
+activation, push, merge or deployment begins from this handoff.
