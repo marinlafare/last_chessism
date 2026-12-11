@@ -54,6 +54,14 @@ ACTIVE_JOB_STATUSES = {
     JobStatus.in_progress,
 }
 
+
+def tablebase_enabled() -> bool:
+    """Endgame processing requires an explicit operator opt-in."""
+    value = os.getenv("CHESSISM_TABLEBASE_ENABLED", "false").lower()
+    if value not in ("true", "1", "yes", "false", "0", "no"):
+        raise ValueError("CHESSISM_TABLEBASE_ENABLED must be true or false.")
+    return value in ("true", "1", "yes")
+
 def _redis_text(value: Any) -> str:
     if isinstance(value, bytes):
         return value.decode("utf-8")
@@ -304,6 +312,9 @@ async def ensure_tablebase_analysis_enqueued(
     batch_size: int = TABLEBASE_BATCH_SIZE,
     ingestion_run_id: str | None = None,
 ) -> dict[str, Any]:
+    if not tablebase_enabled():
+        return {"status": "disabled", "job_id": None, "pending": None}
+
     async def already_active(job_id=None, pending=None):
         if ingestion_run_id:
             return await _queue_ingestion_followup(redis, game_links=game_links,
@@ -385,6 +396,8 @@ async def run_tablebase_analysis_job(
     redis: ArqRedis = ctx["redis"]
     job_id = str(ctx.get("job_id") or "tablebase-analysis")
     try:
+        if not tablebase_enabled():
+            raise RuntimeError("Tablebase processing is disabled by configuration.")
         await start_ingestion_stage(
             ingestion_run_id,
             TABLEBASE_MARKING,

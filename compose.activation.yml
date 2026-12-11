@@ -1,0 +1,191 @@
+# Preparation only: combine with compose.operational.yml after activation approval.
+# docker compose --env-file /dev/null -f compose.operational.yml -f compose.activation.yml ...
+x-runtime: &runtime
+  image: chessism-v1-local-api:activation-20261211
+  pull_policy: never
+  build: {context: ., dockerfile: docker/operational/api.Dockerfile}
+  profiles: [local-app]
+  entrypoint: [python, -B, /runtime-entrypoint.py]
+  volumes:
+    - ./docker/operational/runtime-entrypoint.py:/runtime-entrypoint.py:ro
+  environment: &runtime-env
+    CHESSISM_DB_ROLE: chessism_worker
+    REDIS_HOST: redis
+    AUTH_COOKIE_NAME: chessism_v1_auth
+    AUTH_GATE_COOKIE_NAME: chessism_v1_gate
+    AUTH_SESSION_TTL_DAYS: '1'
+    AUTH_GATE_TTL_MINUTES: '5'
+    AUTH_COOKIE_SECURE: 'false'
+    AUTH_ADMIN_SIGNUP_ENABLED: 'false'
+    CHESSISM_TABLEBASE_ENABLED: 'false'
+    STOCKFISH_SYZYGY_PATH: /syzygy
+    STOCKFISH_STATUS_URL: http://stockfish-service:9999/status
+    CHESSISM_PLAYER_SUMMARIES: '0'
+    CHESSISM_STOCKFISH_SUMMARIES: '0'
+    CHESSISM_CANONICAL_BLUNDERS: '0'
+    PYTHONDONTWRITEBYTECODE: '1'
+  secrets:
+    - {source: worker_database_password, target: database_password}
+    - {source: gate_code, target: gate_code}
+  networks: [candidate]
+  depends_on:
+    pg: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  init: true
+  read_only: true
+  tmpfs: ['/tmp:rw,nosuid,size=256m']
+  mem_limit: 2g
+  cpus: 1
+  restart: 'no'
+  stop_grace_period: 5m
+
+services:
+  pg:
+    volumes:
+      - ./docker/operational/activation-pg_hba.conf:/etc/chessism/pg_hba.conf:ro
+      - candidate_socket:/var/run/postgresql
+
+  api:
+    <<: *runtime
+    command: [uvicorn, 'main:app', --host, 0.0.0.0, --port, '8000']
+    environment:
+      <<: *runtime-env
+      CHESSISM_DB_ROLE: chessism_api
+    secrets:
+      - {source: api_database_password, target: database_password}
+      - {source: gate_code, target: gate_code}
+    ports: ['127.0.0.1:8004:8000']
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  web:
+    image: chessism-v1-local-web:activation-20261211
+    pull_policy: never
+    build: {context: ., dockerfile: docker/operational/web.Dockerfile}
+    profiles: [local-app]
+    environment:
+      VITE_API_BASE_URL: /api
+      VITE_DEV_PROXY_TARGET: http://api:8000
+    ports: ['127.0.0.1:6790:6789']
+    networks: [candidate]
+    depends_on:
+      api: {condition: service_healthy}
+    init: true
+    mem_limit: 1g
+    cpus: 1
+    restart: 'no'
+
+  stockfish-service:
+    image: chessism-v1-local-engine:activation-20261211
+    pull_policy: never
+    build: {context: ., dockerfile: stockfish-service/Dockerfile}
+    profiles: [local-app]
+    environment:
+      REDIS_HOST: redis
+      STOCKFISH_ENGINE_COUNT: '2'
+    networks: [candidate]
+    depends_on:
+      redis: {condition: service_healthy}
+    init: true
+    mem_limit: 2g
+    cpus: 2
+    restart: 'no'
+    stop_grace_period: 5m
+
+  worker-analysis:
+    <<: *runtime
+    command: [arq, worker.WorkerSettings]
+    environment: {<<: *runtime-env, QUEUE_NAME: analysis_queue}
+    depends_on:
+      pg: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      stockfish-service: {condition: service_started}
+
+  worker-games:
+    <<: *runtime
+    command: [arq, worker.WorkerSettings]
+    environment: {<<: *runtime-env, QUEUE_NAME: games_queue}
+    # Only the public Chess.com downloader needs outbound network access.
+    networks: [candidate, downloads]
+
+  worker-fen:
+    <<: *runtime
+    command: [arq, worker.WorkerSettings]
+    environment: {<<: *runtime-env, QUEUE_NAME: fen_queue}
+
+  worker-pipeline:
+    <<: *runtime
+    command: [arq, worker.WorkerSettings]
+    environment: {<<: *runtime-env, QUEUE_NAME: pipeline_queue}
+
+  recovery:
+    image: chessism-v1-local-backup:activation-20261211
+    pull_policy: never
+    build: {context: ., dockerfile: docker/operational/backup.Dockerfile}
+    profiles: [recovery]
+    entrypoint: [python, -B, /recovery.py]
+    user: '999:999'
+    environment:
+      DATABASE_URL: postgresql+asyncpg://stage_d_target_admin@/chessism_canonical_stage_d_20261120_retry?host=/var/run/postgresql
+      REDIS_HOST: redis
+      BACKUP_VOLUME_ROOT: /backup-volume
+      BACKUP_VOLUME_UUID: 1ebffac6-4b7a-4906-9e07-9586060d3825
+      DATABASE_BACKUP_APP_ID: chessism-v1-local
+      DATABASE_BACKUP_QUOTA_BYTES: '200000000000'
+      BACKUP_FREE_FLOOR_BYTES: '150000000000'
+      DATABASE_RESTORE_TEST_ROOT: /restore-test
+      RESTORE_TEST_DB_NAME: chessism_canonical_stage_d_20261120_retry
+      RESTORE_TEST_DB_USER: stage_d_target_admin
+      MATRIX_ARTIFACT_DIR: /candidate-artifacts/matrices
+      PYTHONDONTWRITEBYTECODE: '1'
+    volumes:
+      - ./scripts/operational_recovery.py:/recovery.py:ro
+      - candidate_socket:/var/run/postgresql:ro
+      - activation_restore:/restore-test
+      - type: bind
+        source: /main-monitor-db-backups
+        target: /backup-volume
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /main-monitor-db-backups/chessism-v1-local
+        target: /backup-volume/chessism-v1-local
+        bind: {create_host_path: false}
+    networks: [candidate]
+    read_only: true
+    tmpfs: ['/tmp:rw,nosuid,size=128m']
+    mem_limit: 4g
+    cpus: 2
+    restart: 'no'
+    stop_grace_period: 5m
+
+  account-provision:
+    image: chessism-v1-local-backup:activation-20261211
+    pull_policy: never
+    profiles: [operator]
+    entrypoint: [python, -B, /provision.py]
+    user: '999:999'
+    network_mode: none
+    read_only: true
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./scripts/operational_account.py:/provision.py:ro
+      - candidate_socket:/var/run/postgresql:ro
+    restart: 'no'
+
+secrets:
+  api_database_password: {file: ./.local-secrets/activation/api-db-password}
+  worker_database_password: {file: ./.local-secrets/activation/worker-db-password}
+  gate_code: {file: ./.local-secrets/activation/gate-code}
+
+volumes:
+  candidate_socket: {external: true, name: chessism_v1_operational_socket}
+  activation_restore: {external: true, name: chessism_v1_activation_restore}
+
+networks:
+  downloads:
+    labels: {chessism.owner: operational-activation}

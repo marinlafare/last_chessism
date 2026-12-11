@@ -240,3 +240,15 @@ Neither issue prevented the verified preparation from completing.
 
 Stop here for Stage 1 review and separate activation authorization. Optional CUDA,
 Neo4j, complete histogram reconstruction and metadata warming remain deferred.
+
+## Subsequent controlled activation preparation — December 11
+
+The separately authorized [controlled local activation preparation](controlled-local-activation.md)
+has implemented and tested the gate correction, default-off tablebase policy,
+isolated application configuration, explicit runtime grants, account provisioning
+and recovery helpers. Its final evidence is 54 focused checks plus one synthetic
+PostgreSQL backup/restore roundtrip, all passing. No completed Stage 1 import or
+summary work was repeated. A brief read-only account inventory left the selected
+account disabled; both candidate services are stopped. The linked plan supersedes
+the prospective preparation items above and records exact settings for the next
+activation authorization. Stage 1's historical evidence remains unchanged.

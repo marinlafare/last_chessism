@@ -1,6 +1,7 @@
 """Endgame lifecycle cleanup contracts; no database, Redis or cloud access."""
 import asyncio
 import json
+import os
 import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -13,6 +14,7 @@ from chessism_api.operations.ingestion_pipeline.progress import PROGRESS_TTL_SEC
 from chessism_api.operations.redis_ownership import RELEASE_OWNED_LUA
 
 
+@patch.dict(os.environ, {"CHESSISM_TABLEBASE_ENABLED": "true"})
 class TablebaseLifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_selection_error_survives_rollback_failure_and_closes_session(self):
         session = AsyncMock()

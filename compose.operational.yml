@@ -26,10 +26,14 @@ services:
         -c archive_mode=off
         -c temp_file_limit=8GB
         -c password_encryption=scram-sha-256
+        -c hba_file=/etc/chessism/pg_hba.conf
+        -c ident_file=/etc/chessism/pg_ident.conf
     environment:
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
       - pg:/var/lib/postgresql/data
+      - ./docker/operational/pg_hba.conf:/etc/chessism/pg_hba.conf:ro
+      - ./docker/operational/pg_ident.conf:/etc/chessism/pg_ident.conf:ro
     networks: [candidate]
     shm_size: 1g
     mem_limit: 8g
@@ -37,7 +41,7 @@ services:
     restart: 'no'
     stop_grace_period: 5m
     healthcheck:
-      test: [CMD, pg_isready, -U, chessism_candidate, -d, chessism_canonical_stage_d_20261120_retry]
+      test: [CMD, gosu, postgres, pg_isready, -U, stage_d_target_admin, -d, chessism_canonical_stage_d_20261120_retry]
       interval: 5s
       timeout: 3s
       retries: 20

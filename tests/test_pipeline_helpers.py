@@ -936,6 +936,7 @@ class TablebaseAnalysisTests(unittest.TestCase):
         self.assertEqual(solved[0]["score"], 1_000.0)
 
 
+@patch.dict(os.environ, {"CHESSISM_TABLEBASE_ENABLED": "true"})
 class TablebaseAnalysisAsyncTests(unittest.IsolatedAsyncioTestCase):
     async def test_scoped_handoff_refreshes_ratings_even_without_a_solved_fen(self):
         fake_prober = SimpleNamespace(workers=1,probe=AsyncMock(return_value=([],[])),close=AsyncMock())
@@ -1003,6 +1004,7 @@ class TablebaseAnalysisAsyncTests(unittest.IsolatedAsyncioTestCase):
         redis.eval.assert_awaited_once()
 
 
+@patch.dict(os.environ, {"CHESSISM_TABLEBASE_ENABLED": "true"})
 class AutomaticFenPipelineTests(unittest.IsolatedAsyncioTestCase):
     def test_ingestion_modules_stay_below_one_thousand_lines(self):
         pipeline_root = (

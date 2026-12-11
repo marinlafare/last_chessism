@@ -1,3 +1,5 @@
+import os
+import secrets
 import uuid
 
 from pydantic import BaseModel
@@ -18,6 +20,7 @@ from chessism_api.auth import (
     hash_secret,
     hash_session_token,
     require_gate,
+    revoke_gate,
     set_auth_cookie,
     set_gate_cookie,
     verify_secret,
@@ -63,10 +66,10 @@ async def open_admin_gate(
     data: SuperadminGateRequest,
     response: Response,
 ) -> dict:
-    if data.code != SUPERADMIN_GATE_CODE:
+    if not secrets.compare_digest(data.code.encode(), SUPERADMIN_GATE_CODE.encode()):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access code.")
 
-    set_gate_cookie(response)
+    await set_gate_cookie(response)
     return {"ok": True, "redirect_to": "/admins"}
 
 
@@ -75,7 +78,7 @@ async def list_admins(
     request: Request,
     session: AsyncSession = Depends(get_db_session)
 ) -> dict:
-    require_gate(request)
+    await require_gate(request)
     result = await session.execute(
         select(Account)
         .where(Account.role == ADMIN_ROLE, Account.is_active.is_(True))
@@ -91,7 +94,9 @@ async def signup_admin(
     response: Response,
     session: AsyncSession = Depends(get_db_session)
 ) -> dict:
-    require_gate(request)
+    if os.getenv("AUTH_ADMIN_SIGNUP_ENABLED", "true").lower() not in ("true", "1", "yes"):
+        raise HTTPException(status_code=403, detail="Administrator signup is disabled.")
+    await require_gate(request)
     email = data.email.strip().lower()
     name = data.name.strip()
     password = data.password
@@ -105,6 +110,7 @@ async def signup_admin(
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists.")
 
+    await require_gate(request, consume=True)
     account = Account(
         id=str(uuid.uuid4()),
         name=name,
@@ -131,7 +137,7 @@ async def login_admin(
     response: Response,
     session: AsyncSession = Depends(get_db_session)
 ) -> dict:
-    require_gate(request)
+    await require_gate(request)
     email = data.email.strip().lower()
     result = await session.execute(
         select(Account).where(
@@ -144,6 +150,7 @@ async def login_admin(
     if not account or not verify_secret(data.password, account.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials.")
 
+    await require_gate(request, consume=True)
     token = await create_auth_session(session, account, request=request)
     clear_gate_cookie(response)
     set_auth_cookie(response, token)
@@ -161,6 +168,7 @@ async def logout(
     response: Response,
     session: AsyncSession = Depends(get_db_session)
 ) -> dict:
+    await revoke_gate(request)
     token = request.cookies.get(AUTH_COOKIE_NAME)
     if token:
         result = await session.execute(

@@ -98,7 +98,7 @@ async def snapshot_metadata(session, publish):
     from chessism_api.database.postgresql.transactions import driver_connection
     contract = await canonical_backup.describe(await driver_connection(session))
     # pg_dump does not contain cluster roles/passwords. Only explicitly supported
-    # export-role identities can accompany the owner; restore them NOLOGIN.
+    # export/local-runtime identities can accompany the owner; restore them NOLOGIN.
     from .exports.backup_roles import role_manifest
     owner = await session.scalar(text("SELECT current_user"))
     support_roles = await role_manifest(session, owner)

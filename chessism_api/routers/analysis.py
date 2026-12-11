@@ -157,6 +157,8 @@ async def api_queue_tablebase_analysis(
         max_positions=data.max_positions,
         batch_size=data.batch_size,
     )
+    if result["status"] == "disabled":
+        raise HTTPException(status_code=503, detail="Tablebase processing is disabled by configuration.")
     if result["status"] == "up_to_date":
         return JSONResponse(content={
             "message": "Every eligible endgame position is already cached.",

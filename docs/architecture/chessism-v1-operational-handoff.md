@@ -101,8 +101,10 @@ Readiness requires the named target/configuration, prepared summaries/accounts,
 verified recovery route and focused environment checks—not removal of unrelated
 baseline debt or production/GCP testing outside the approved operational scope.
 
-**Next action:** review the completed Stage 1 record and obtain separate approval for
-the narrow authentication correction and controlled local application activation,
-including exact accounts/runtime permissions, services, tablebase policy and
-backup/rollback protection. Reuse the prepared candidate and summaries. No
-activation, push, merge or deployment begins from this handoff.
+**Next action (updated December 11):** review the completed
+[controlled local activation preparation](controlled-local-activation.md) and approve
+its one coordinated recovery/provisioning/startup operation. The narrow gate fix,
+isolated configuration, default-off tablebase policy and operational helpers are
+implemented and focused checks pass. Jonathan's existing account remains disabled;
+candidate PostgreSQL and Redis are stopped. Reuse the prepared candidate and
+summaries. No activation, push, merge or deployment begins from this handoff.

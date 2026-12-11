@@ -20,7 +20,7 @@ from chessism_api.routers import graph_sync, graph_explorer
 
 # --- NEW: Import the init_db function ---
 from chessism_api.database.postgresql.runtime import init_runtime_db
-from chessism_api.operations.tablebase import ensure_tablebase_analysis_enqueued
+from chessism_api.operations.tablebase import ensure_tablebase_analysis_enqueued, tablebase_enabled
 # --- NEW: Import Redis functions ---
 from chessism_api.redis_client import get_redis_pool, close_redis_pool
 
@@ -78,8 +78,9 @@ async def lifespan(app: FastAPI):
     # Initialize the pool on startup. The existing-position sweep runs in the
     # background because counting a large database should not delay the API.
     redis = await get_redis_pool()
-    tablebase_startup_task = asyncio.create_task(
-        _queue_automatic_tablebase_cache(redis)
+    tablebase_startup_task = (
+        asyncio.create_task(_queue_automatic_tablebase_cache(redis))
+        if tablebase_enabled() else None
     )
     app.state.tablebase_startup_task = tablebase_startup_task
     
@@ -87,7 +88,7 @@ async def lifespan(app: FastAPI):
     yield
     
     # --- NEW: Redis Shutdown ---
-    if not tablebase_startup_task.done():
+    if tablebase_startup_task is not None and not tablebase_startup_task.done():
         tablebase_startup_task.cancel()
         with suppress(asyncio.CancelledError):
             await tablebase_startup_task

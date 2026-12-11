@@ -1,4 +1,5 @@
 import os
+import re
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -9,9 +10,11 @@ from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from redis.exceptions import RedisError
 
 from chessism_api.database.postgresql.engine import AsyncDBSession
 from chessism_api.database.postgresql.models import Account, AccountRole, AuthSession
+from chessism_api.redis_client import get_redis_pool
 
 load_dotenv()
 
@@ -36,6 +39,8 @@ AUTH_COOKIE_NAME = required_env("AUTH_COOKIE_NAME")
 AUTH_GATE_COOKIE_NAME = required_env("AUTH_GATE_COOKIE_NAME")
 SESSION_TTL_DAYS = int(required_env("AUTH_SESSION_TTL_DAYS"))
 GATE_TTL_MINUTES = int(required_env("AUTH_GATE_TTL_MINUTES"))
+if GATE_TTL_MINUTES <= 0:
+    raise RuntimeError("AUTH_GATE_TTL_MINUTES must be positive.")
 AUTH_COOKIE_SECURE = required_bool_env("AUTH_COOKIE_SECURE")
 SUPERADMIN_GATE_CODE = required_env("SUPERADMIN_GATE_CODE")
 ADMIN_ROLE = AccountRole.admin
@@ -90,8 +95,20 @@ async def create_auth_session(
     return token
 
 
-def set_gate_cookie(response: Response) -> None:
+async def set_gate_cookie(response: Response) -> None:
     token = secrets.token_urlsafe(32)
+    # A cookie is only a bearer credential. Authorization lives in Redis, with
+    # server-enforced expiry shared by API processes and surviving API restarts.
+    try:
+        redis = await get_redis_pool()
+        saved = await redis.set(
+            "chessism:auth:gate:" + hash_session_token(token),
+            "admin", ex=GATE_TTL_MINUTES * 60, nx=True,
+        )
+    except RedisError as error:
+        raise HTTPException(status_code=503, detail="Gate service unavailable.") from error
+    if not saved:
+        raise HTTPException(status_code=503, detail="Gate service unavailable.")
     response.set_cookie(
         AUTH_GATE_COOKIE_NAME,
         token,
@@ -107,10 +124,35 @@ def clear_gate_cookie(response: Response) -> None:
     response.delete_cookie(AUTH_GATE_COOKIE_NAME, path="/")
 
 
-def require_gate(request: Request) -> None:
+def _gate_key(request: Request) -> str | None:
     token = request.cookies.get(AUTH_GATE_COOKIE_NAME)
-    if not token:
+    if not token or not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        return None
+    return "chessism:auth:gate:" + hash_session_token(token)
+
+
+async def require_gate(request: Request, *, consume: bool = False) -> None:
+    key = _gate_key(request)
+    if key is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Gate access required.")
+    try:
+        redis = await get_redis_pool()
+        # GETDEL makes concurrent/replayed signup or login attempts single-use.
+        grant = await redis.getdel(key) if consume else await redis.get(key)
+    except RedisError as error:
+        raise HTTPException(status_code=503, detail="Gate service unavailable.") from error
+    if grant not in (b"admin", "admin"):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Gate access required.")
+
+
+async def revoke_gate(request: Request) -> None:
+    key = _gate_key(request)
+    if key is not None:
+        try:
+            redis = await get_redis_pool()
+            await redis.delete(key)
+        except RedisError as error:
+            raise HTTPException(status_code=503, detail="Gate service unavailable.") from error
 
 
 def set_auth_cookie(response: Response, token: str) -> None:

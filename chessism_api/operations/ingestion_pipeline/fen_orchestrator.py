@@ -191,6 +191,8 @@ async def _finish_drained_chain(
     redis: ArqRedis,
     job_id: str,
     ingestion_run_id: str | None,
+    *,
+    tablebase_disabled: bool = False,
 ) -> None:
     from .steps import StepReporter
 
@@ -210,7 +212,8 @@ async def _finish_drained_chain(
         ingestion_run_id=ingestion_run_id,
         phase="discovering_tablebase",
         processed_delta=1,
-        detail="Tablebase and rating projections are current.",
+        detail=("Rating projections are current; tablebase processing is disabled."
+                if tablebase_disabled else "Tablebase and rating projections are current."),
     )
     try:
         async with StepReporter({"redis": redis, "job_id": job_id}, ingestion_run_id) as reporter:
@@ -226,7 +229,9 @@ async def _finish_drained_chain(
         TABLEBASE_MARKING,
         processed=2,
         total=2,
-        detail="No new tablebase positions required marking.",
+        status="skipped" if tablebase_disabled else "complete",
+        detail=("Tablebase processing disabled by configuration; rating refresh completed."
+                if tablebase_disabled else "No new tablebase positions required marking."),
     )
     await finish_ingestion_run(ingestion_run_id)
 
@@ -295,7 +300,9 @@ async def run_fen_pipeline(
                 ingestion_run_id=ingestion_run_id,
                 phase="discovering_tablebase",
                 processed_delta=1,
-                detail=(f"Found {int(tablebase_job['pending'])} tablebase candidates."
+                detail=("Tablebase processing is disabled by configuration."
+                    if tablebase_job["status"] == "disabled" else
+                    f"Found {int(tablebase_job['pending'])} tablebase candidates."
                     if tablebase_job.get('pending') is not None else
                     "Endgame discovery queued; exact count will appear when ready."),
             )
@@ -316,9 +323,12 @@ async def run_fen_pipeline(
 
         if (
             follow_up["status"] == "up_to_date"
-            and tablebase_job["status"] == "up_to_date"
+            and tablebase_job["status"] in ("up_to_date", "disabled")
         ):
-            await _finish_drained_chain(redis, job_id, ingestion_run_id)
+            await _finish_drained_chain(
+                redis, job_id, ingestion_run_id,
+                tablebase_disabled=tablebase_job["status"] == "disabled",
+            )
         elif failed_games and not successful_games:
             error = f"{failed_games} games failed FEN validation."
             await fail_running_ingestion_stages(ingestion_run_id, error)
