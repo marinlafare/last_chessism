@@ -1,7 +1,7 @@
 # Preparation only: combine with compose.operational.yml after activation approval.
 # docker compose --env-file /dev/null -f compose.operational.yml -f compose.activation.yml ...
 x-runtime: &runtime
-  image: chessism-v1-local-api:activation-20261211
+  image: chessism-v1-local-api:activation-20261211-controls
   pull_policy: never
   build: {context: ., dockerfile: docker/operational/api.Dockerfile}
   profiles: [local-app]
@@ -18,6 +18,7 @@ x-runtime: &runtime
     AUTH_COOKIE_SECURE: 'false'
     AUTH_ADMIN_SIGNUP_ENABLED: 'false'
     CHESSISM_TABLEBASE_ENABLED: 'false'
+    CHESSISM_AUTO_CACHE_REFRESH: 'false'
     STOCKFISH_SYZYGY_PATH: /syzygy
     STOCKFISH_STATUS_URL: http://stockfish-service:9999/status
     CHESSISM_PLAYER_SUMMARIES: '0'
@@ -54,7 +55,6 @@ services:
     secrets:
       - {source: api_database_password, target: database_password}
       - {source: gate_code, target: gate_code}
-    ports: ['127.0.0.1:8004:8000']
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=2)"]
       interval: 10s
@@ -69,13 +69,35 @@ services:
     environment:
       VITE_API_BASE_URL: /api
       VITE_DEV_PROXY_TARGET: http://api:8000
-    ports: ['127.0.0.1:6790:6789']
     networks: [candidate]
     depends_on:
       api: {condition: service_healthy}
     init: true
     mem_limit: 1g
     cpus: 1
+    restart: 'no'
+
+  local-access:
+    # Docker does not publish ports for services attached only to internal networks.
+    # This fixed-target relay exposes loopback without giving API/DB/workers egress.
+    image: chessism-v1-local-web:activation-20261211
+    pull_policy: never
+    profiles: [local-app]
+    entrypoint: [node, /local-access.mjs]
+    user: node
+    volumes:
+      - ./docker/operational/local-access.mjs:/local-access.mjs:ro
+    ports: ['127.0.0.1:8004:8004', '127.0.0.1:6790:6790']
+    networks: [candidate, loopback_access]
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_started}
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.25
     restart: 'no'
 
   stockfish-service:
@@ -189,4 +211,6 @@ volumes:
 
 networks:
   downloads:
+    labels: {chessism.owner: operational-activation}
+  loopback_access:
     labels: {chessism.owner: operational-activation}

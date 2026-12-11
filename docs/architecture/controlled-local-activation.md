@@ -1,15 +1,17 @@
-# Controlled local activation — prepared, awaiting authorization
+# Controlled local activation — approved preparation and procedure
 
 Subsequent authorization and actual execution are recorded in
 [local-activation-run.md](local-activation-run.md). This document preserves the
 preparation checkpoint and the approved procedure.
+**Current result:** [local activation completed](local-activation-completed.md),
+including the final image, cache controls, loopback relay and operational limits.
 
 Prepared December 11, 2026, in `/home/jon/Desktop/workshop/last_chessism`, on
 `refactor/p1-analysis-failure-propagation`, starting at `0eae340` (after `e135ded`).
 This is operational preparation following the accepted architectural refactor and
 [completed Stage 1](operational-stage1.md), not a new architectural review.
 
-**No application services or accounts have been activated.** PostgreSQL was briefly
+**At this preparation checkpoint, no application services or accounts had been activated.** PostgreSQL was briefly
 started solely for a transaction marked `READ ONLY` to inventory account identities,
 then cleanly stopped. Redis remained stopped. No historical import or summary
 rebuild was repeated. The original installation, three frozen historical volumes
@@ -87,7 +89,9 @@ the explicit ingestion/analysis tables and mandatory projection/trigger tables,
 but cannot read account credentials, authentication sessions or export clients.
 Optional research/export paths are not claimed to work with these initial grants.
 
-Only the Chess.com downloader has an outbound network, `chessism-v1-local_downloads`.
+In this original preparation, only the Chess.com downloader had an outbound network,
+`chessism-v1-local_downloads`. The completion record adds a credential-free loopback
+relay on its own access network while preserving application-service isolation.
 Other services use internal `chessism-v1-local_candidate`; PG, Redis and Stockfish
 have no published ports. No cloud credentials, Docker socket, old data directories,
 Neo4j connections or Syzygy files are mounted. Cookies have distinct candidate

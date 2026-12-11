@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from chessism_api.database.postgresql.engine import AsyncDBSession
 from chessism_api.database.postgresql import fen_appearances as persistence
 from chessism_api.database.postgresql.transactions import read_transaction, write_transaction
+from .cache_refresh_policy import automatic_cache_refresh_enabled, DISABLED_MESSAGE
 
 LOG = logging.getLogger(__name__)
 REFRESH_SECONDS = 300
@@ -35,7 +36,10 @@ async def get_fen_appearances(redis, *, session_factory=None):
         rows = await persistence.read_bins(session)
     meta = dict(rows[0])
     refresh_error = meta.get("last_error")
-    if needs_refresh(meta, meta.get("current_source_at")):
+    enabled = automatic_cache_refresh_enabled()
+    if not enabled and needs_refresh(meta, meta.get("current_source_at")):
+        refresh_error = DISABLED_MESSAGE
+    if enabled and needs_refresh(meta, meta.get("current_source_at")):
         try:
             await redis.enqueue_job("run_pending_repetition_refresh",
                                     _job_id=JOB_ID, _queue_name="analysis_queue")

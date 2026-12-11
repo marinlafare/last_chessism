@@ -14,6 +14,7 @@ from chessism_api.database.postgresql.transactions import read_transaction, writ
 from chessism_api.database.postgresql.analysis_cleanup import finish_analysis_cleanup
 from chessism_api.operations.common_position_descriptions import description_keys, load_descriptions, save_description
 from chessism_api.operations.pending_repetitions import needs_refresh
+from .cache_refresh_policy import automatic_cache_refresh_enabled, DISABLED_MESSAGE
 
 LOG = logging.getLogger(__name__)
 JOB_ID = "fen-commonness-summary-v1"
@@ -66,7 +67,10 @@ async def get_common_positions(redis, source_updated_at, total_repeated=None, *,
         rows = await persistence.read_common(session)
     meta = dict(rows[0])
     error = meta.get("last_error")
-    if needs_refresh(meta, source_updated_at):
+    enabled = automatic_cache_refresh_enabled()
+    if not enabled and needs_refresh(meta, source_updated_at):
+        error = DISABLED_MESSAGE
+    if enabled and needs_refresh(meta, source_updated_at):
         try:
             await redis.enqueue_job("run_commonness_refresh", _job_id=JOB_ID, _queue_name="analysis_queue")
         except Exception:

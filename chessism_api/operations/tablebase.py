@@ -264,6 +264,8 @@ async def _analyze_tablebase_positions(
 
 
 async def analyze_tablebase_positions(ctx, **kwargs):
+    if not tablebase_enabled():
+        return {"processed": 0, "solved": 0, "unavailable": 0, "target": 0, "skipped": 0}
     async with StepReporter(ctx, kwargs.get("ingestion_run_id")) as reporter:
         return await _analyze_tablebase_positions(ctx, reporter=reporter, **kwargs)
 

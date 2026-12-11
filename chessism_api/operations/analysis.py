@@ -25,6 +25,7 @@ from chessism_api.operations.game_analysis_summary import (
     refresh_game_analysis_summary,
 )
 from chessism_api.operations.scored_rating_summary import refresh_scored_rating_summary
+from chessism_api.operations.cache_refresh_policy import automatic_cache_refresh_enabled
 from chessism_api.operations.global_summaries import (
     refresh_scored_position_summary,
 )
@@ -254,7 +255,9 @@ async def _increment_summary_for_analysis_results(
 
 
 async def _refresh_scored_projections_after_analysis(job_id: str, processed: int) -> None:
-    if processed <= 0:
+    # Per-FEN counters and selected-game summaries are already maintained with
+    # the result writes. Full historical projections are an optional follow-up.
+    if processed <= 0 or not automatic_cache_refresh_enabled():
         return
 
     try:

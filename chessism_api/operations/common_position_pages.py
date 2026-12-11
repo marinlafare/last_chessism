@@ -15,6 +15,7 @@ from chessism_api.database.postgresql.engine import AsyncDBSession
 from chessism_api.database.postgresql import fen_appearances as persistence
 from chessism_api.database.postgresql.transactions import read_transaction
 from chessism_api.operations.common_positions import await_refresh, describe_positions, move_label
+from .cache_refresh_policy import automatic_cache_refresh_enabled, DISABLED_MESSAGE
 
 LOG = logging.getLogger(__name__)
 CACHE_SECONDS = 3600
@@ -71,7 +72,10 @@ async def get_common_position_page(redis, cursor, retry=False, *, session_factor
         payload = json.loads(cached)
         if not (retry and payload.get("status") == "error"):
             return payload
-        await redis.delete(key)
+        if automatic_cache_refresh_enabled():
+            await redis.delete(key)
+    if not automatic_cache_refresh_enabled():
+        return {"status": "error", "detail": DISABLED_MESSAGE, "rows": []}
     await redis.enqueue_job("run_commonness_page_refresh", cursor,
                             _job_id=key, _queue_name="analysis_queue")
     return {"status": "pending", "start_rank": after["rank"] + 1, "rows": []}

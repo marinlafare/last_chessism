@@ -1,4 +1,4 @@
-# Chessism V1 — proposed operational integration and activation
+# Chessism V1 — operational integration and activation handoff
 
 Original plan: December 1, 2026. **Later operational actions require their own
 authorization; this document alone authorizes none.**
@@ -9,7 +9,10 @@ environment integration and activation, not another architectural refactor.
 Update December 11: the separately authorized
 [Operational Stage 1](operational-stage1.md) has completed the packaging correction,
 one verified operational copy, isolated PostgreSQL/Redis configuration and required
-derived summaries. The candidate services are now cleanly stopped. The accepted
+derived summaries. The subsequently authorized
+[controlled local activation is complete](local-activation-completed.md): Jonathan
+is active, the isolated services are running, recovery and focused real-application
+checks passed, and limitations are recorded. The accepted
 architectural branch and closure were already pushed through `71daca4`; Stage 1's
 local commits have not been pushed. The plan below remains the activation checklist,
 with completed Stage 1 preparation reused rather than repeated.
@@ -75,8 +78,9 @@ an unrelated service or delete its data.
 
 **Stockfish/frontend/other services:** provision the accepted shared engine package,
 finite execution limits, appropriate CPU/RAM, artifact directories and frontend/API
-routing. The frozen-plan path requires its configured Syzygy directory; actual
-tablebase data remains an environment-specific decision. Review authentication
+routing. The frozen-plan path now respects disabled tablebase processing without
+requiring a Syzygy directory; enabling actual tablebase data remains a separately
+authorized environment-specific decision. Review authentication
 cookie settings, TLS/origins, secrets and backup-volume identity/permissions. Full
 fresh image builds were not established by the earlier offline packaging smoke.
 Existing Compose cloud services are not implicit authority to contact GCP; any cloud
@@ -101,10 +105,8 @@ Readiness requires the named target/configuration, prepared summaries/accounts,
 verified recovery route and focused environment checks—not removal of unrelated
 baseline debt or production/GCP testing outside the approved operational scope.
 
-**Next action (updated December 11):** review the completed
-[controlled local activation preparation](controlled-local-activation.md) and approve
-its one coordinated recovery/provisioning/startup operation. The narrow gate fix,
-isolated configuration, default-off tablebase policy and operational helpers are
-implemented and focused checks pass. Jonathan's existing account remains disabled;
-candidate PostgreSQL and Redis are stopped. Reuse the prepared candidate and
-summaries. No activation, push, merge or deployment begins from this handoff.
+**Next action (updated December 11):** use the verified local application and the
+[completion handoff](local-activation-completed.md). No additional operation starts
+from this document. GitHub integration, deployment, optional cache refreshes and
+features outside the verified local scope require separate authorization. Reuse
+the existing candidate, summaries and recovery point; do not repeat the import.

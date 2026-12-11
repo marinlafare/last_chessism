@@ -5,7 +5,18 @@ Repository: `/home/jon/Desktop/workshop/last_chessism`; branch
 `refactor/p1-analysis-failure-propagation`; preparation checkpoint `16dc3ee`.
 Accepted checkpoint `3486d94` is an ancestor. The initial worktree was clean.
 
-## Current gate — recovery verified; user password required
+## Current state — local activation completed
+
+The user supplied credentials and the authorized local activation has completed.
+Jonathan is active as admin; API/frontend, the local engine and four workers are
+running with the isolated candidate. The temporary supplied-password file was
+removed. See [the completion record](local-activation-completed.md) for actual smoke
+results, narrow startup corrections, limitations, resource identities and safe
+stop/restart commands. No push or public deployment occurred.
+
+The following sections preserve the earlier recovery and credential-gate history.
+
+## Historical gate — recovery verified; awaiting the user password
 
 Recovery completed successfully on December 11 at 11:03:24 CST; the supervisor
 finished with exit 0 after 3,074.78 seconds (51 minutes 15 seconds). The actual
@@ -66,7 +77,7 @@ Focused recovery/runtime records and operational helper sources are preserved in
 and adjacent archive checksum. Original attempt logs remain under the operation
 directory below, including the two corrected launcher/metadata issues.
 
-## Preflight completed; recovery must pass before activation
+## Historical preflight — recovery required before activation
 
 Only candidate PostgreSQL and Redis have been started. No account, API, frontend,
 Stockfish or general ARQ worker has been activated. PostgreSQL schema validation

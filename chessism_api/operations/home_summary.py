@@ -6,6 +6,7 @@ from chessism_api.database.postgresql import home_summary as storage
 from chessism_api.database.postgresql.engine import AsyncDBSession
 from chessism_api.database.postgresql.transactions import read_transaction, write_transaction
 from chessism_api.player_titles import OFFICIAL_PLAYER_TITLES as TITLES
+from .cache_refresh_policy import automatic_cache_refresh_enabled, DISABLED_MESSAGE
 
 LOG = logging.getLogger(__name__)
 JOB_ID = "home-titled-summary-v1"
@@ -32,7 +33,10 @@ async def get_home_summary(redis, *, session_factory=None):
         group = "titled" if row["title"] in TITLES else "untitled"
         game_players[group].append(dict(row))
     error = meta["last_error"]
-    if needs_refresh(meta):
+    enabled = automatic_cache_refresh_enabled()
+    if not enabled and needs_refresh(meta):
+        error = DISABLED_MESSAGE
+    if enabled and needs_refresh(meta):
         try:
             await redis.enqueue_job("run_home_summary_refresh", _job_id=JOB_ID,
                                     _queue_name="analysis_queue")
